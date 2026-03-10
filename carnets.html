@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Carnets — Tableau Vert</title><style>
+:root {
+  --bg:        #EAF1E6;
+  --bg2:       #DDE8D8;
+  --surface:   #F0F5EE;
+  --surface2:  #E8F0E4;
+  --border:    rgba(80,110,78,0.22);
+  --border2:   rgba(80,110,78,0.38);
+  --green:     #2E6040;
+  --green-lt:  #3A7850;
+  --green-dim: rgba(46,96,64,0.12);
+  --cream:     #1A2E18;
+  --cream-dim: #4A6848;
+  --muted:     #5A7858;
+  --red:       #A03030;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans:  'DM Sans', sans-serif;
+  --r: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%); color: var(--cream); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+
+/* ── Layout ── */
+.wrap { max-width: 1200px; margin: 0 auto; padding: 48px 48px 72px; }
+@media (max-width: 900px) { .wrap { padding: 32px 24px 72px; } }
+@media (max-width: 600px) { .wrap { padding: 24px 16px 80px; } }
+
+/* ── Header ── */
+.header { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 36px; animation: up .5s ease both; }
+.header-left { display: flex; align-items: baseline; gap: 24px; }
+.back { font-family: var(--serif); font-size: .95rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+.back:hover { color: var(--cream-dim); }
+.logo { font-family: var(--serif); font-size: 1.9rem; font-weight: 500; line-height: 1; }
+.logo em { font-style: italic; color: var(--green-lt); font-weight: 400; }
+#clock { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; line-height: 1; }
+#date-disp { font-size: .78rem; color: var(--muted); margin-top: 3px; text-align: right; }
+
+/* ── Search ── */
+.search-bar { margin-bottom: 32px; animation: up .5s .06s ease both; }
+.search-wrap { position: relative; max-width: 460px; }
+.search-in { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 11px 20px 11px 42px; color: var(--cream); font-family: var(--sans); font-size: .9rem; outline: none; transition: border-color .2s; }
+.search-in:focus { border-color: var(--border2); }
+.search-in::placeholder { color: var(--muted); }
+.search-icon { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: .85rem; pointer-events: none; font-family: var(--serif); }
+.search-results { margin-top: 16px; display: none; flex-direction: column; gap: 10px; }
+.search-results.visible { display: flex; }
+
+/* ── Tabs ── */
+/* Dégradé progressif vert foncé → vert clair → crème */
+.carnets-nav { display: flex; gap: 0; margin-bottom: 0; animation: up .5s .1s ease both; overflow-x: auto; scrollbar-width: none; }
+.carnets-nav::-webkit-scrollbar { display: none; }
+
+.ctab {
+  padding: 12px 22px 15px;
+  border: 1px solid var(--border);
+  border-bottom: none;
+  border-radius: 10px 10px 0 0;
+  background: var(--bg2);
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: .95rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .2s;
+  white-space: nowrap;
+  margin-right: 4px;
+  position: relative;
+  bottom: -1px;
+  border-top: 2px solid transparent;
+}
+.ctab:hover { color: var(--cream-dim); background: var(--surface); }
+
+/* Dégradé de vert : foncé → medium → clair → sage → crème dorée */
+.ctab[data-c="vert"]  { --tc: #3A7850; }
+.ctab[data-c="bleu"]  { --tc: #4A9868; }
+.ctab[data-c="rouge"] { --tc: #5AAA78; }
+.ctab[data-c="noir"]  { --tc: #6AB888; }
+.ctab[data-c="blanc"] { --tc: #88C898; }
+
+.ctab.active {
+  background: var(--surface);
+  border-color: var(--border2);
+  border-top-color: var(--tc);
+  color: var(--tc);
+  z-index: 2;
+}
+.ctab .cnt { font-family: var(--sans); font-size: .65rem; opacity: .6; margin-left: 5px; }
+
+/* ── Panel ── */
+.carnet-panel { background: var(--surface); border: 1px solid var(--border2); border-radius: 0 var(--r) var(--r) var(--r); padding: 32px; display: none; animation: up .3s ease both; }
+.carnet-panel.active { display: block; }
+
+/* ── Mode switcher ── */
+.mode-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+.mode-desc { font-family: var(--serif); font-style: italic; font-size: .9rem; color: var(--muted); }
+.mode-btns { display: flex; gap: 6px; }
+.mode-btn { padding: 6px 18px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-family: var(--sans); font-size: .8rem; font-weight: 500; cursor: pointer; transition: all .2s; }
+.mode-btn:hover { color: var(--cream-dim); }
+.mode-btn.active { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
+
+/* ── Write mode ── */
+.write-mode { display: none; }
+.write-mode.visible { display: block; }
+
+.write-grid { display: grid; grid-template-columns: 1fr 300px; gap: 24px; margin-bottom: 28px; }
+@media (max-width: 780px) { .write-grid { grid-template-columns: 1fr; } }
+
+.slabel { font-family: var(--serif); font-size: .78rem; color: var(--muted); letter-spacing: .1em; margin-bottom: 10px; font-weight: 500; }
+
+textarea.entry-ta { width: 100%; min-height: 140px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; color: var(--cream); font-family: var(--sans); font-size: .95rem; font-weight: 400; line-height: 1.65; resize: vertical; outline: none; transition: border-color .2s; }
+textarea.entry-ta:focus { border-color: var(--border2); }
+textarea.entry-ta::placeholder { color: var(--muted); }
+
+.entry-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
+
+.vstatus { font-size: .78rem; color: var(--red); display: none; align-items: center; gap: 6px; }
+.vstatus.on { display: flex; }
+.vdot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.2s infinite; }
+
+.btn { padding: 7px 18px; border-radius: 24px; font-family: var(--sans); font-size: .8rem; font-weight: 500; cursor: pointer; transition: all .2s; border: 1px solid var(--border2); background: transparent; color: var(--muted); }
+.btn:hover { color: var(--cream-dim); }
+.btn-mic.on { border-color: var(--red); color: var(--red); background: rgba(160,48,48,0.10); }
+
+.carnet-stats { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.stat-row { display: flex; justify-content: space-between; align-items: baseline; }
+.stat-lbl { font-size: .8rem; color: var(--muted); }
+.stat-val { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; }
+.last-wrap { padding-top: 12px; border-top: 1px solid var(--border); }
+.last-lbl { font-size: .68rem; color: var(--muted); font-weight: 500; margin-bottom: 6px; }
+.last-txt { font-family: var(--serif); font-style: italic; font-size: .9rem; color: var(--cream-dim); line-height: 1.5; }
+
+/* Entries list (write mode) */
+.entries-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.btn-clear { font-size: .72rem; color: var(--muted); background: none; border: none; cursor: pointer; font-family: var(--sans); transition: color .2s; }
+.btn-clear:hover { color: var(--red); }
+
+.entries-list { display: flex; flex-direction: column; gap: 10px; max-height: 400px; overflow-y: auto; padding-right: 4px; }
+.entries-list::-webkit-scrollbar { width: 3px; }
+.entries-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.entry-item { background: var(--bg2); border-radius: 10px; padding: 14px 16px; border-left: 2px solid transparent; position: relative; transition: background .2s; }
+.entry-item:hover { background: var(--surface2); }
+.entry-item:hover .del-btn { opacity: 1; }
+.entry-text { font-size: .88rem; color: var(--cream-dim); line-height: 1.6; white-space: pre-wrap; word-break: break-word; }
+.entry-time { font-size: .66rem; color: var(--muted); margin-top: 6px; }
+.del-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--muted); font-size: .8rem; cursor: pointer; opacity: 0; transition: all .2s; padding: 2px 7px; border-radius: 4px; font-family: var(--sans); }
+.del-btn:hover { color: var(--red); background: rgba(160,48,48,0.10); }
+
+.empty-state { font-family: var(--serif); font-style: italic; font-size: .92rem; color: var(--muted); text-align: center; padding: 32px 0; }
+
+/* ── Read mode ── */
+.read-mode { display: none; }
+.read-mode.visible { display: block; }
+
+.book-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 32px; gap: 16px; flex-wrap: wrap; }
+.book-nav-btns { display: flex; gap: 8px; }
+.page-info { font-family: var(--serif); font-size: .9rem; color: var(--muted); font-style: italic; }
+
+.book-page {
+  max-width: 680px;
+  margin: 0 auto;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 52px 56px;
+  min-height: 480px;
+  position: relative;
+  box-shadow: 0 4px 40px rgba(0,0,0,.5);
+  animation: pageTurn .3s ease both;
+}
+@media (max-width: 680px) { .book-page { padding: 32px 24px; } }
+
+.book-date {
+  font-family: var(--serif);
+  font-size: .78rem;
+  color: var(--muted);
+  letter-spacing: .1em;
+  margin-bottom: 28px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+  text-align: center;
+}
+
+.book-text {
+  font-family: var(--serif);
+  font-size: 1.12rem;
+  line-height: 1.85;
+  color: var(--cream-dim);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.book-corner {
+  position: absolute;
+  bottom: 20px;
+  right: 24px;
+  font-family: var(--serif);
+  font-size: .75rem;
+  color: var(--muted);
+  font-style: italic;
+}
+
+.book-empty { text-align: center; font-family: var(--serif); font-style: italic; color: var(--muted); font-size: 1rem; padding: 60px 0; }
+
+/* ── Search results ── */
+.sr-item { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; transition: background .2s; }
+.sr-item:hover { background: var(--surface2); }
+.sr-meta { display: flex; gap: 10px; align-items: center; margin-bottom: 5px; }
+.sr-carnet { font-size: .7rem; font-weight: 500; padding: 2px 10px; border-radius: 12px; }
+.sr-time { font-size: .68rem; color: var(--muted); }
+.sr-txt { font-size: .86rem; color: var(--cream-dim); line-height: 1.5; }
+
+/* ── Toast ── */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--surface2); border: 1px solid var(--green); color: var(--green-lt); padding: 10px 22px; border-radius: 28px; font-size: .82rem; transition: transform .28s ease; z-index: 200; white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pageTurn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Tableau <em>Vert</em> — Carnets</div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="search-bar">
+    <div class="search-wrap">
+      <span class="search-icon">&#x2315;</span>
+      <input type="text" class="search-in" id="searchIn" placeholder="Rechercher dans tous les carnets…" oninput="doSearch()">
+    </div>
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <div class="carnets-nav" id="carnetsTabs"></div>
+
+  <div id="panels"></div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ─────────────────────────────────────────────
+const CARNETS = [
+  {
+    k: 'vert',
+    name: 'Traité',
+    full: 'Traité de Référence',
+    desc: 'L\'avancée du Volume 20, les idées de chapitres, les questions techniques, les sources à creuser.',
+    placeholder: 'Avancée du jour, idée de chapitre, question technique, source à creuser…',
+    tc: '#3A7850',
+  },
+  {
+    k: 'bleu',
+    name: 'Tableau Vert',
+    full: 'Tableau Vert et les lieux',
+    desc: 'Les idées pour le coffee shop, la cave, les gastros, des croquis d\'ambiance, des contacts.',
+    placeholder: 'Idée pour la cave, le bar, un lieu repéré, une ambiance imaginée…',
+    tc: '#4A9868',
+  },
+  {
+    k: 'rouge',
+    name: 'Réseau',
+    full: 'L\'écosystème et le réseau',
+    desc: 'Les gens rencontrés, les potes à contacter, les pop-ups potentiels, les voyages à planifier.',
+    placeholder: 'Quelqu\'un de rencontré, un projet à lancer, un voyage à planifier…',
+    tc: '#5AAA78',
+  },
+  {
+    k: 'noir',
+    name: 'Finances',
+    full: 'Administration et finances',
+    desc: 'Les revenus, les dépenses, les objectifs chiffrés, les factures, les notes pour le banquier.',
+    placeholder: 'Revenus, dépense, facture, objectif chiffré, note comptable…',
+    tc: '#6AB888',
+  },
+  {
+    k: 'blanc',
+    name: 'Personnel',
+    full: 'Carnet de bord personnel',
+    desc: 'Humeur du jour, ce qui a marché, ce qui a bloqué, notes persos.',
+    placeholder: 'Humeur, ce qui a marché, ce qui a bloqué, une pensée, une envie…',
+    tc: '#88C898',
+  },
+]
+
+// ── Storage ────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_cn_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_cn_' + k, JSON.stringify(v))
+}
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+const fmtDate = iso => {
+  const d = new Date(iso)
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  return D[d.getDay()] + ' ' + d.getDate() + ' ' + M[d.getMonth()] + ' ' + d.getFullYear()
+    + ' — ' + String(d.getHours()).padStart(2,'0') + 'h' + String(d.getMinutes()).padStart(2,'0')
+}
+const fmtShort = iso => {
+  const d = new Date(iso)
+  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}) + ' ' +
+         d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+}
+
+// ── Clock ──────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── State ──────────────────────────────────────────────
+let currentCarnet = 'vert'
+const readPage = {}  // { k: pageIndex }
+CARNETS.forEach(c => readPage[c.k] = 0)
+
+function getEntries(k) { return S.get('entries_' + k) || [] }
+function saveEntries(k, arr) { S.set('entries_' + k, arr) }
+
+// ── Build DOM ──────────────────────────────────────────
+function build() {
+  const tabsEl   = document.getElementById('carnetsTabs')
+  const panelsEl = document.getElementById('panels')
+
+  tabsEl.innerHTML = CARNETS.map((c, i) => `
+    <button class="ctab ${i===0?'active':''}" data-c="${c.k}" onclick="switchCarnet('${c.k}', this)">
+      ${c.name}<span class="cnt" id="cnt-${c.k}"></span>
+    </button>
+  `).join('')
+
+  panelsEl.innerHTML = CARNETS.map((c, i) => `
+    <div id="panel-${c.k}" class="carnet-panel ${i===0?'active':''}" style="border-top:2px solid ${c.tc}40">
+
+      <!-- Mode bar -->
+      <div class="mode-bar">
+        <div class="mode-desc" style="color:${c.tc}90">${c.desc}</div>
+        <div class="mode-btns">
+          <button class="mode-btn active" id="wbtn-${c.k}" onclick="setMode('${c.k}','write')">Écrire</button>
+          <button class="mode-btn"        id="rbtn-${c.k}" onclick="setMode('${c.k}','read')">Lire</button>
+        </div>
+      </div>
+
+      <!-- Write mode -->
+      <div class="write-mode visible" id="write-${c.k}">
+        <div class="write-grid">
+          <div>
+            <div class="slabel">Nouvelle entrée</div>
+            <textarea class="entry-ta" id="ta-${c.k}" placeholder="${c.placeholder}"></textarea>
+            <div class="entry-actions">
+              <div class="vstatus" id="vs-${c.k}"><div class="vdot"></div><span id="vt-${c.k}">En écoute…</span></div>
+              <button class="btn btn-mic" id="vm-${c.k}" onclick="toggleVoice('${c.k}')">Micro</button>
+              <button class="btn" style="background:${c.tc}18;border-color:${c.tc}60;color:${c.tc}" onclick="addEntry('${c.k}')">Ajouter</button>
+            </div>
+          </div>
+          <div class="carnet-stats" id="stats-${c.k}"></div>
+        </div>
+
+        <div class="entries-header">
+          <div class="slabel" style="margin-bottom:0">Entrées récentes</div>
+          <button class="btn-clear" onclick="clearAll('${c.k}')">Tout effacer</button>
+        </div>
+        <div class="entries-list" id="list-${c.k}"></div>
+      </div>
+
+      <!-- Read mode -->
+      <div class="read-mode" id="read-${c.k}">
+        <div class="book-nav">
+          <div class="book-nav-btns">
+            <button class="btn" onclick="movePage('${c.k}', -1)">← Précédente</button>
+            <button class="btn" onclick="movePage('${c.k}', 1)">Suivante →</button>
+          </div>
+          <div class="page-info" id="pinfo-${c.k}"></div>
+        </div>
+        <div id="book-${c.k}"></div>
+      </div>
+
+    </div>
+  `).join('')
+}
+
+// ── Mode switch ────────────────────────────────────────
+function setMode(k, mode) {
+  const wEl = document.getElementById('write-' + k)
+  const rEl = document.getElementById('read-'  + k)
+  const wb  = document.getElementById('wbtn-'  + k)
+  const rb  = document.getElementById('rbtn-'  + k)
+  if (mode === 'write') {
+    wEl.classList.add('visible');    rEl.classList.remove('visible')
+    wb.classList.add('active');      rb.classList.remove('active')
+  } else {
+    rEl.classList.add('visible');    wEl.classList.remove('visible')
+    rb.classList.add('active');      wb.classList.remove('active')
+    readPage[k] = 0
+    renderBook(k)
+  }
+}
+
+// ── Carnet tabs ────────────────────────────────────────
+function switchCarnet(k, btn) {
+  document.querySelectorAll('.ctab').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.carnet-panel').forEach(p => p.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById('panel-' + k).classList.add('active')
+  currentCarnet = k
+}
+
+// ── Entries ────────────────────────────────────────────
+function addEntry(k) {
+  const ta  = document.getElementById('ta-' + k)
+  const txt = ta.value.trim()
+  if (!txt) return
+  const entries = getEntries(k)
+  entries.unshift({ id: Date.now(), text: txt, time: new Date().toISOString() })
+  saveEntries(k, entries)
+  ta.value = ''
+  renderPanel(k)
+  updateCounts()
+  toast('Entrée ajoutée')
+}
+
+function delEntry(k, id) {
+  saveEntries(k, getEntries(k).filter(e => e.id !== id))
+  renderPanel(k)
+  updateCounts()
+}
+
+function clearAll(k) {
+  const cfg = CARNETS.find(c => c.k === k)
+  if (!confirm(`Effacer toutes les entrées du carnet ${cfg.name} ?`)) return
+  saveEntries(k, [])
+  renderPanel(k)
+  updateCounts()
+}
+
+function renderPanel(k) {
+  const cfg     = CARNETS.find(c => c.k === k)
+  const entries = getEntries(k)
+
+  // Stats
+  const week = Date.now() - 7*24*3600*1000
+  const wkCount = entries.filter(e => new Date(e.time).getTime() > week).length
+  const statsEl = document.getElementById('stats-' + k)
+  const lastE   = entries[0]
+  statsEl.innerHTML = `
+    <div class="stat-row">
+      <span class="stat-lbl">Total</span>
+      <span class="stat-val" style="color:${cfg.tc}">${entries.length}</span>
+    </div>
+    <div class="stat-row">
+      <span class="stat-lbl">Cette semaine</span>
+      <span class="stat-val" style="color:${cfg.tc}">${wkCount}</span>
+    </div>
+    ${lastE ? `<div class="last-wrap">
+      <div class="last-lbl">Dernière entrée</div>
+      <div class="last-txt">${esc(lastE.text.slice(0,120))}${lastE.text.length>120?'…':''}</div>
+    </div>` : ''}
+  `
+
+  // List
+  const listEl = document.getElementById('list-' + k)
+  if (!entries.length) {
+    listEl.innerHTML = '<div class="empty-state">Aucune entrée. Commence à écrire ci-dessus.</div>'
+    return
+  }
+  listEl.innerHTML = entries.map(e => `
+    <div class="entry-item" style="border-left-color:${cfg.tc}60">
+      <button class="del-btn" onclick="delEntry('${k}', ${e.id})">×</button>
+      <div class="entry-text">${esc(e.text)}</div>
+      <div class="entry-time">${fmtShort(e.time)}</div>
+    </div>
+  `).join('')
+}
+
+// ── Book / read mode ───────────────────────────────────
+function renderBook(k) {
+  const cfg     = CARNETS.find(c => c.k === k)
+  const entries = getEntries(k)
+  const bookEl  = document.getElementById('book-' + k)
+  const pinfoEl = document.getElementById('pinfo-' + k)
+
+  if (!entries.length) {
+    bookEl.innerHTML = '<div class="book-empty">Ce carnet est vide pour l\'instant.</div>'
+    pinfoEl.textContent = ''
+    return
+  }
+
+  const total = entries.length
+  const idx   = Math.max(0, Math.min(readPage[k], total - 1))
+  readPage[k] = idx
+  const entry = entries[idx]
+
+  pinfoEl.textContent = `${idx + 1} / ${total}`
+
+  bookEl.innerHTML = `
+    <div class="book-page" style="border-color:${cfg.tc}30">
+      <div class="book-date">${fmtDate(entry.time)}</div>
+      <div class="book-text" style="color:${cfg.tc === '#88C898' ? '#1A2E18' : 'var(--cream-dim)'}">${esc(entry.text)}</div>
+      <div class="book-corner" style="color:${cfg.tc}70">${cfg.full}</div>
+    </div>
+  `
+}
+
+function movePage(k, dir) {
+  const entries = getEntries(k)
+  if (!entries.length) return
+  const newPage = readPage[k] + dir
+  if (newPage < 0 || newPage >= entries.length) return
+  readPage[k] = newPage
+  renderBook(k)
+}
+
+// ── Search ─────────────────────────────────────────────
+function doSearch() {
+  const q   = document.getElementById('searchIn').value.trim().toLowerCase()
+  const res = document.getElementById('searchResults')
+  if (!q) { res.classList.remove('visible'); res.innerHTML = ''; return }
+
+  const hits = []
+  CARNETS.forEach(cfg => {
+    getEntries(cfg.k).forEach(e => {
+      if (e.text.toLowerCase().includes(q)) hits.push({ ...e, cfg })
+    })
+  })
+  hits.sort((a,b) => new Date(b.time) - new Date(a.time))
+
+  if (!hits.length) {
+    res.innerHTML = '<div style="font-family:var(--serif);font-style:italic;color:var(--muted);font-size:.9rem">Aucun résultat.</div>'
+    res.classList.add('visible')
+    return
+  }
+
+  const re = new RegExp('(' + q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + ')', 'gi')
+  res.innerHTML = hits.slice(0,20).map(h => {
+    const hi = esc(h.text).replace(re, `<mark style="color:${h.cfg.tc};background:transparent;font-weight:500">$1</mark>`)
+    return `<div class="sr-item">
+      <div class="sr-meta">
+        <span class="sr-carnet" style="color:${h.cfg.tc};background:${h.cfg.tc}18">${h.cfg.name}</span>
+        <span class="sr-time">${fmtShort(h.time)}</span>
+      </div>
+      <div class="sr-txt">${hi.slice(0,200)}${h.text.length>200?'…':''}</div>
+    </div>`
+  }).join('')
+  res.classList.add('visible')
+}
+
+// ── Voice ──────────────────────────────────────────────
+const voiceState = {}
+function toggleVoice(k) {
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    toast('Note vocale disponible sur Chrome uniquement')
+    return
+  }
+  if (voiceState[k]) { voiceState[k].stop(); return }
+
+  const SR    = window.SpeechRecognition || window.webkitSpeechRecognition
+  const recog = new SR()
+  recog.lang = 'fr-FR'; recog.continuous = true; recog.interimResults = true
+
+  const btn  = document.getElementById('vm-' + k)
+  const st   = document.getElementById('vs-' + k)
+  const vtxt = document.getElementById('vt-' + k)
+  const inp  = document.getElementById('ta-' + k)
+  let final  = inp.value
+
+  recog.onstart  = () => { voiceState[k] = recog; btn.classList.add('on'); btn.textContent = 'Stop'; st.classList.add('on') }
+  recog.onend    = () => { delete voiceState[k]; btn.classList.remove('on'); btn.textContent = 'Micro'; st.classList.remove('on') }
+  recog.onresult = e => {
+    let interim = ''
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript
+      if (e.results[i].isFinal) final += (final ? ' ' : '') + t
+      else interim = t
+    }
+    inp.value = final + (interim ? ' ' + interim : '')
+    vtxt.textContent = interim || 'En écoute…'
+  }
+  recog.start()
+}
+
+// ── Counts ─────────────────────────────────────────────
+function updateCounts() {
+  CARNETS.forEach(c => {
+    const n  = getEntries(c.k).length
+    const el = document.getElementById('cnt-' + c.k)
+    if (el) el.textContent = n ? ` (${n})` : ''
+  })
+}
+
+// ── Keyboard ───────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) addEntry(currentCarnet)
+})
+
+// ── Init ───────────────────────────────────────────────
+build()
+CARNETS.forEach(c => renderPanel(c.k))
+updateCounts()
+</script>
+</body>
+</html>

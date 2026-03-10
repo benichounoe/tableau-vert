@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Guide — Tableau Vert</title><style>
+:root {
+  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
+  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
+  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
+  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:48px 48px 96px}
+@media(max-width:900px){.wrap{padding:32px 24px 72px}}
+@media(max-width:600px){.wrap{padding:24px 16px 80px}}
+
+/* Header */
+.header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:56px}
+.header-left{display:flex;align-items:baseline;gap:24px}
+.back{font-family:var(--serif);font-size:.95rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.back:hover{color:var(--cream-dim)}
+.logo{font-family:var(--serif);font-size:1.9rem;font-weight:500;line-height:1}
+.logo em{font-style:italic;color:var(--green-lt);font-weight:400}
+#clock{font-family:var(--serif);font-size:1.6rem;font-weight:500}
+#date-disp{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+
+/* Layout : TOC + corps */
+.doc-layout{display:grid;grid-template-columns:220px 1fr;gap:48px;align-items:start}
+@media(max-width:860px){.doc-layout{grid-template-columns:1fr}}
+
+/* TOC */
+.toc{position:sticky;top:32px}
+@media(max-width:860px){.toc{display:none}}
+.toc-title{font-family:var(--serif);font-size:.72rem;color:var(--muted);letter-spacing:.12em;font-weight:500;margin-bottom:14px}
+.toc-list{display:flex;flex-direction:column;gap:2px}
+.toc-link{font-size:.82rem;color:var(--muted);text-decoration:none;padding:5px 10px;border-radius:6px;transition:all .2s;display:block;border-left:2px solid transparent}
+.toc-link:hover{color:var(--cream-dim);background:var(--surface)}
+.toc-link.active{color:var(--green-lt);border-left-color:var(--green-lt);background:var(--green-dim)}
+.toc-link.sub{padding-left:22px;font-size:.78rem}
+
+/* Corps */
+.doc-body{display:flex;flex-direction:column;gap:0}
+
+/* Sections */
+.doc-section{padding-bottom:56px;border-bottom:1px solid var(--border);margin-bottom:56px}
+.doc-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+
+.section-num{font-family:var(--serif);font-size:.72rem;color:var(--green-lt);letter-spacing:.12em;font-weight:500;margin-bottom:10px}
+.section-title{font-family:var(--serif);font-size:2rem;font-weight:600;line-height:1.15;margin-bottom:24px}
+.section-intro{font-family:var(--serif);font-style:italic;font-size:1.05rem;color:var(--cream-dim);line-height:1.75;margin-bottom:28px;padding-left:20px;border-left:2px solid var(--green)}
+
+/* Sous-sections */
+.sub-title{font-family:var(--serif);font-size:1.2rem;font-weight:600;color:var(--cream);margin:28px 0 12px}
+.sub-title:first-of-type{margin-top:0}
+
+/* Prose */
+p.prose{font-size:.95rem;color:var(--cream-dim);line-height:1.75;margin-bottom:14px}
+p.prose strong{color:var(--cream);font-weight:500}
+p.prose em{font-style:italic;color:var(--cream-dim)}
+
+/* App cards */
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:20px 0}
+.app-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px}
+.app-card-name{font-family:var(--serif);font-size:1rem;font-weight:600;color:var(--cream);margin-bottom:4px}
+.app-card-file{font-size:.7rem;color:var(--muted);font-family:monospace;margin-bottom:8px}
+.app-card-desc{font-size:.82rem;color:var(--cream-dim);line-height:1.5}
+
+/* Workflow steps */
+.workflow{display:flex;flex-direction:column;gap:0;margin:20px 0;position:relative}
+.workflow::before{content:'';position:absolute;left:18px;top:24px;bottom:24px;width:1px;background:var(--border)}
+.wf-step{display:flex;gap:20px;align-items:flex-start;padding:16px 0}
+.wf-num{width:36px;height:36px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:.9rem;font-weight:600;color:var(--green-lt);flex-shrink:0;z-index:1}
+.wf-body{flex:1;padding-top:6px}
+.wf-title{font-family:var(--serif);font-size:.95rem;font-weight:600;color:var(--cream);margin-bottom:4px}
+.wf-desc{font-size:.85rem;color:var(--cream-dim);line-height:1.6}
+
+/* Règles */
+.rules{display:flex;flex-direction:column;gap:10px;margin:16px 0}
+.rule{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;gap:14px;align-items:flex-start}
+.rule-icon{font-family:var(--serif);font-size:.85rem;color:var(--green-lt);font-weight:600;min-width:20px;margin-top:1px}
+.rule-text{font-size:.88rem;color:var(--cream-dim);line-height:1.6}
+.rule-text strong{color:var(--cream);font-weight:500}
+.rule.warn .rule-icon{color:var(--ocre)}
+.rule.danger .rule-icon{color:var(--red)}
+
+/* Shortcut table */
+.shortcut-table{width:100%;border-collapse:collapse;margin:16px 0}
+.shortcut-table tr{border-bottom:1px solid var(--border)}
+.shortcut-table tr:last-child{border-bottom:none}
+.shortcut-table td{padding:10px 12px;font-size:.85rem}
+.shortcut-table td:first-child{font-family:monospace;background:var(--surface2);border-radius:4px;color:var(--ocre);font-size:.8rem;white-space:nowrap;width:1px;padding:8px 12px}
+.shortcut-table td:last-child{color:var(--cream-dim)}
+
+/* Chips inline */
+.chip{display:inline-block;padding:2px 9px;border-radius:10px;font-size:.72rem;font-weight:500;font-family:var(--sans);border:1px solid}
+.chip-green{color:var(--green-lt);background:var(--green-dim);border-color:var(--green)}
+.chip-ocre{color:#9A6840;background:var(--ocre-dim);border-color:var(--ocre)}
+
+/* Version */
+.version-block{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 24px;margin-top:16px}
+.vb-date{font-family:var(--serif);font-size:.72rem;color:var(--muted);margin-bottom:8px;letter-spacing:.08em}
+.vb-list{display:flex;flex-direction:column;gap:5px}
+.vb-item{font-size:.85rem;color:var(--cream-dim);padding-left:14px;position:relative}
+.vb-item::before{content:'—';position:absolute;left:0;color:var(--muted)}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Guide <em>du système</em></div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="doc-layout">
+
+    <!-- TOC -->
+    <nav class="toc">
+      <div class="toc-title">SOMMAIRE</div>
+      <div class="toc-list" id="toc"></div>
+    </nav>
+
+    <!-- Corps -->
+    <div class="doc-body">
+
+      <!-- 1. Vue d'ensemble -->
+      <section class="doc-section" id="s-overview">
+        <div class="section-num">01</div>
+        <h2 class="section-title">Vue d'ensemble</h2>
+        <p class="section-intro">Tableau Vert est un système de dix fichiers HTML autonomes. Pas de serveur, pas de compte, pas d'internet requis. Tout tourne localement dans le navigateur. Toutes les données sont stockées dans le localStorage de chaque appareil.</p>
+
+        <h3 class="sub-title">Les dix fichiers</h3>
+        <div class="apps-grid">
+          <div class="app-card">
+            <div class="app-card-name">Hub</div>
+            <div class="app-card-file">hub.html</div>
+            <div class="app-card-desc">Page d'accueil. Note rapide, météo mentale, focus du jour, trois tâches, avancement Traité, notes récentes.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Carnets</div>
+            <div class="app-card-file">carnets.html</div>
+            <div class="app-card-desc">Cinq carnets thématiques. Mode écriture et mode lecture ebook. Micro pour dicter. Recherche globale.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Traité</div>
+            <div class="app-card-file">traite.html</div>
+            <div class="app-card-desc">Suivi des 22 volumes. Frise des phases. Chapitres par volume. Prompts Perplexity stockés par volume.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Dégustation</div>
+            <div class="app-card-file">degustation.html</div>
+            <div class="app-card-desc">Fiches vin complètes ou rapides. Cave. Accords. Bibliothèque filtrée par couleur et défauts.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Recettes</div>
+            <div class="app-card-file">recettes.html</div>
+            <div class="app-card-desc">Recettes du Traité. Statut à approuver / approuvée. Mode lecture mise en page Traité. Export JSON.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Réseau</div>
+            <div class="app-card-file">reseau.html</div>
+            <div class="app-card-desc">Contacts vignerons, mentors, chefs. Journal des interactions. Relances automatiques.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Projets</div>
+            <div class="app-card-file">projets.html</div>
+            <div class="app-card-desc">Cinq entités Tableau Vert. Kanban d'idées. Vision par entité. Lieux repérés.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Finances</div>
+            <div class="app-card-file">finances.html</div>
+            <div class="app-card-desc">Revenus et dépenses. Tableau de bord mensuel. Graphe six mois. Objectifs d'épargne.</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Curation</div>
+            <div class="app-card-file">curation.html</div>
+            <div class="app-card-desc">Films, lectures, musique, lieux, divers. Statuts, notes étoiles, commentaires, "recommandé par".</div>
+          </div>
+          <div class="app-card">
+            <div class="app-card-name">Guide</div>
+            <div class="app-card-file">guide.html</div>
+            <div class="app-card-desc">Ce document. Marche à suivre, règles, workflows, notes techniques.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Installation -->
+      <section class="doc-section" id="s-install">
+        <div class="section-num">02</div>
+        <h2 class="section-title">Installation & appareils</h2>
+        <p class="section-intro">Dix fichiers dans un dossier. Rien d'autre à installer. Le système fonctionne dès qu'on ouvre hub.html dans Chrome.</p>
+
+        <h3 class="sub-title">Règle absolue</h3>
+        <div class="rules">
+          <div class="rule warn">
+            <div class="rule-icon">!</div>
+            <div class="rule-text"><strong>Tous les fichiers doivent être dans le même dossier.</strong> Les liens entre apps sont relatifs. Si tu déplaces un fichier seul, les liens cassent.</div>
+          </div>
+          <div class="rule warn">
+            <div class="rule-icon">!</div>
+            <div class="rule-text"><strong>Le localStorage est propre à chaque navigateur sur chaque appareil.</strong> Les données saisies sur le Pixel ne sont pas disponibles sur l'ASUS, et inversement — jusqu'à la migration PWA.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text">Utilise <strong>Chrome</strong> sur tous les appareils. Le micro (Web Speech API) ne fonctionne que sur Chrome desktop et Chrome Android. Safari ne supporte pas l'API.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Sur ordinateur (ASUS OLED)</h3>
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Placer les fichiers</div>
+              <div class="wf-desc">Crée un dossier <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:.82rem">tableau-vert/</code> dans tes Documents ou sur le bureau. Y mettre les dix fichiers HTML.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Ouvrir hub.html dans Chrome</div>
+              <div class="wf-desc">Double-clic sur hub.html, ou glisser dans une fenêtre Chrome. Épingle l'onglet pour le garder ouvert en permanence.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Sauvegarder les fichiers reçus</div>
+              <div class="wf-desc">Quand Claude te génère un fichier HTML mis à jour, ouvre-le dans un onglet (Ctrl+S pour télécharger), remplace l'ancien dans le dossier. Ctrl+R pour rafraîchir l'onglet ouvert.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Sur tablette (Samsung Tab S9)</h3>
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Transférer les fichiers</div>
+              <div class="wf-desc">Via câble USB (dossier Documents/tableau-vert/) ou en téléchargeant depuis un lien partagé. L'app Fichiers de Samsung permet de les organiser.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Ouvrir dans Chrome Android</div>
+              <div class="wf-desc">Dans le Gestionnaire de fichiers, appuyer sur hub.html → ouvrir avec Chrome. Ou taper <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:.82rem">file:///sdcard/Documents/tableau-vert/hub.html</code> dans la barre Chrome.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Épingler sur Nova Launcher</div>
+              <div class="wf-desc">Dans Chrome : menu ⋮ → "Ajouter à l'écran d'accueil". L'app apparaît sur le bureau comme une vraie application. À faire pour hub.html au minimum, et pour les apps que tu utilises le plus.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Sur téléphone (Pixel 8 Pro)</h3>
+        <p class="prose">Même procédure que la tablette. Sur le Pixel, le système est surtout utile pour la dégustation (fiche rapide au caveau), le réseau (contact après une rencontre), et les carnets (dictée vocale). Toutes ces fonctions sont optimisées pour l'écran vertical.</p>
+      </section>
+
+      <!-- 3. Workflows -->
+      <section class="doc-section" id="s-workflow">
+        <div class="section-num">03</div>
+        <h2 class="section-title">Workflows par usage</h2>
+
+        <h3 class="sub-title">Journée de travail type</h3>
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Ouverture — Hub</div>
+              <div class="wf-desc">Renseigne la météo mentale, le focus du jour, les trois choses à faire. Ça prend 90 secondes et cadre la journée.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Session Traité — Traité + Recettes</div>
+              <div class="wf-desc">Ouvre traite.html, note les prompts Perplexity du jour, coche les chapitres avancés. Si tu testes une recette, enregistre-la dans recettes.html avec statut "À approuver".</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Notes en cours — Carnets</div>
+              <div class="wf-desc">Tout ce qui arrive dans la journée (idée, lecture, conversation) va dans carnets.html, carnet correspondant. Ctrl+Entrée pour valider rapidement.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">4</div>
+            <div class="wf-body">
+              <div class="wf-title">Fermeture — Hub</div>
+              <div class="wf-desc">Note rapide de fin de journée dans hub.html. Facultatif mais utile pour le lendemain matin.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Dégustation au caveau ou salon</h3>
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Fiche rapide sur le Pixel</div>
+              <div class="wf-desc">Ouvre degustation.html → onglet "Saisie rapide". Vigneron + cuvée + une phrase dictée au micro + note étoiles. 20 secondes.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Compléter sur ordinateur</div>
+              <div class="wf-desc">Le soir ou le lendemain, retrouve la fiche dans la bibliothèque (marquée "Rapide"), ouvre-la, ajoute robe / nez / bouche / finale.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Ajouter le vigneron au Réseau</div>
+              <div class="wf-desc">Si c'est une première rencontre, ajoute le contact dans reseau.html avec la catégorie "Vigneron". Note comment vous vous êtes rencontrés pendant que c'est frais.</div>
+            </div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Rencontre réseau</h3>
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Pendant la rencontre</div>
+              <div class="wf-desc">Note le nom dans reseau.html immédiatement. Même une fiche minimale vaut mieux qu'un mémo perdu.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Dans les 24h</div>
+              <div class="wf-desc">Complète la fiche : structure, catégorie, région, comment rencontré, projet potentiel. Ajoute une entrée dans le journal d'interactions.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Relance automatique</div>
+              <div class="wf-desc">La sidebar "À relancer" remonte les contacts qu'on n'a pas vus depuis plus longtemps que leur seuil (configurable, défaut 60 jours). Tu n'as pas à gérer ça manuellement.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Traité de Référence -->
+      <section class="doc-section" id="s-traite">
+        <div class="section-num">04</div>
+        <h2 class="section-title">Protocole Traité de Référence</h2>
+        <p class="section-intro">Le Traité est un projet multi-agents. Chaque IA a un rôle défini. La cohérence du système dépend du respect de cette séparation.</p>
+
+        <h3 class="sub-title">Rôles des IA</h3>
+        <div class="rules">
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Claude</strong> — voix, rédaction dans ta voix, mise en page, formatage des recettes, synthèse éditoriale. C'est l'IA de l'écriture.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Perplexity</strong> — recherche factuelle, sourcing, données chiffrées, validation scientifique. Ses prompts et résultats sont stockés dans traite.html par volume.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Gemini</strong> — organisation, stockage de masse, structuration des grandes quantités de contenu. Ne rédige pas.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>DeepSeek</strong> — chef de projet, drafts factuels denses. Utile pour les premiers jets avant réécriture par Claude.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Protocole recettes</h3>
+        <div class="rules">
+          <div class="rule warn">
+            <div class="rule-icon">!</div>
+            <div class="rule-text">Une recette reste en statut <span class="chip chip-ocre">À approuver</span> jusqu'à ce qu'elle soit testée dans ta cuisine. <strong>Pas de recette approuvée sans test réel.</strong></div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text">Le statut <span class="chip chip-green">Approuvée</span> signifie : testée par Noé, résultat satisfaisant, recette intégrable au Traité tel quel ou avec notes de modification.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text">Les recettes approuvées sont exportables en JSON depuis recettes.html pour intégration dans les fichiers DOCX du Traité.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Ordre de publication</h3>
+        <p class="prose">Vol. 20 (Vin nature) → Vol. 17 (Café) → Vol. 0 (Préliminaire) → Vol. 1 et 2 (chaleur et temps) → géographiques dans l'ordre priorité Japon en premier. Vol. 21 (Cannabis) reste confidentiel et jamais en ligne.</p>
+
+        <h3 class="sub-title">Signaux d'itération avec Claude</h3>
+        <table class="shortcut-table">
+          <tr><td>valide</td><td>Le contenu est bon tel quel, on continue</td></tr>
+          <tr><td>modifie</td><td>Le fond est bon, ajuste la forme</td></tr>
+          <tr><td>à refaire</td><td>On repart de zéro sur ce passage</td></tr>
+        </table>
+      </section>
+
+      <!-- 5. Données & synchronisation -->
+      <section class="doc-section" id="s-donnees">
+        <div class="section-num">05</div>
+        <h2 class="section-title">Données & synchronisation</h2>
+        <p class="section-intro">Les données Tableau Vert vivent dans le localStorage de chaque navigateur. C'est rapide, privé, sans compte — mais chaque appareil a son propre stock de données. Cette section explique comment gérer ça concrètement.</p>
+
+        <h3 class="sub-title">Ce qu'est le localStorage</h3>
+        <p class="prose">Chaque navigateur dispose d'un espace de stockage local — le localStorage — propre à chaque site ou fichier ouvert. C'est là que toutes tes données Tableau Vert sont enregistrées automatiquement, en temps réel, sans que tu aies à faire quoi que ce soit.</p>
+        <p class="prose"><strong>La conséquence directe :</strong> si tu saisies une fiche vin sur le Pixel, cette fiche n'existe que sur le Pixel. L'ASUS ne la connaît pas. Les deux appareils n'ont aucun moyen de communiquer entre eux dans cette version du système.</p>
+
+        <div class="rules">
+          <div class="rule warn">
+            <div class="rule-icon">!</div>
+            <div class="rule-text">Le localStorage est lié au navigateur, <strong>pas au dossier</strong>. Si tu ouvres les mêmes fichiers HTML dans Firefox au lieu de Chrome, tu pars sur un localStorage vide — tes données Chrome ne sont pas là. <strong>Toujours utiliser Chrome.</strong></div>
+          </div>
+          <div class="rule danger">
+            <div class="rule-icon">!</div>
+            <div class="rule-text"><strong>La navigation privée (mode incognito) efface le localStorage à la fermeture.</strong> Ne jamais utiliser les apps Tableau Vert en mode privé — tout ce que tu saisirais serait perdu à la fermeture de la fenêtre.</div>
+          </div>
+          <div class="rule warn">
+            <div class="rule-icon">!</div>
+            <div class="rule-text">"Vider le cache" dans les paramètres Chrome peut effacer le localStorage. Si Chrome te propose de "libérer de l'espace" ou de "nettoyer les données de navigation", <strong>décoche "Données des sites"</strong> avant de confirmer.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Transférer des données entre appareils</h3>
+        <p class="prose">Le hub dispose de deux boutons discrets en haut à droite, à côté de l'horloge : <strong>Exporter</strong> et <strong>Importer</strong>. C'est le mécanisme de synchronisation manuelle de la v1.</p>
+
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Exporter depuis l'appareil source</div>
+              <div class="wf-desc">Ouvre hub.html sur l'appareil qui contient les données à transférer (par exemple le Pixel après une semaine de dégustations). Clique sur "Exporter". Un fichier <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:.82rem">tableau-vert-YYYY-MM-DD.json</code> se télécharge. Il contient l'intégralité du localStorage — toutes les apps, toutes les données.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Transférer le fichier</div>
+              <div class="wf-desc">Envoie le fichier JSON d'un appareil à l'autre par n'importe quel moyen : mail à toi-même, Google Drive, câble USB, AirDrop si tu l'as configuré. Le fichier est léger (quelques dizaines de Ko au maximum).</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Importer sur l'appareil cible</div>
+              <div class="wf-desc">Sur l'appareil de destination, ouvre hub.html et clique sur "Importer". Sélectionne le fichier JSON. Une confirmation s'affiche avec le nombre de clés à importer. Confirme. La page se recharge automatiquement avec toutes les données en place.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rules">
+          <div class="rule danger">
+            <div class="rule-icon">!</div>
+            <div class="rule-text"><strong>L'import écrase les données existantes sur l'appareil cible.</strong> Il n'y a pas de fusion intelligente — l'appareil source remplace tout. Toujours importer dans le bon sens : de l'appareil le plus complet vers l'appareil le moins complet.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Règle pratique :</strong> l'ASUS est l'appareil principal. Toutes les données importantes (Traité, recettes, carnets longs) y vivent. Le Pixel sert à la saisie rapide en mobilité. Une fois par semaine, tu exportes depuis le Pixel et importes sur l'ASUS pour consolider.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Répartition recommandée par appareil</h3>
+        <table class="shortcut-table">
+          <tr><td>ASUS OLED</td><td>Appareil principal. Traité, recettes, carnets longs, projets, finances. Travail éditorial quotidien.</td></tr>
+          <tr><td>Samsung Tab S9</td><td>Lecture et consultation. Carnets en mode ebook, fiches vin à relire, guide. Peu de saisie.</td></tr>
+          <tr><td>Pixel 8 Pro</td><td>Saisie rapide en mobilité. Dégustation rapide, réseau (rencontre), note rapide hub. Données à rapatrier sur l'ASUS.</td></tr>
+        </table>
+
+        <h3 class="sub-title">Sauvegarder ses données</h3>
+        <p class="prose">L'export global depuis le hub sert aussi de sauvegarde. Garde les fichiers JSON dans un dossier dédié sur Google Drive ou dans ton dossier <code style="background:var(--surface2);padding:1px 6px;border-radius:4px;font-size:.82rem">tableau-vert/</code>. En cas de problème (Chrome réinitialisé, appareil cassé), tu pourras restaurer l'état complet en quelques secondes.</p>
+
+        <div class="rules">
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Fréquence recommandée :</strong> export global depuis l'ASUS une fois par semaine. Nomme les fichiers avec la date — tu pourras remonter dans le temps si besoin.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Avant de remplacer un fichier HTML</strong> (mise à jour d'une app) : toujours faire un export global d'abord. Les données survivent aux mises à jour HTML, mais un export préalable élimine tout risque.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Préfixes de clés localStorage</h3>
+        <p class="prose">Pour référence technique, toutes les données Tableau Vert sont stockées sous ces préfixes dans Chrome.</p>
+        <table class="shortcut-table">
+          <tr><td>tv_</td><td>Hub — notes rapides, focus, météo mentale, tâches</td></tr>
+          <tr><td>tv_cn_</td><td>Carnets — les cinq carnets et leurs entrées</td></tr>
+          <tr><td>tv_tr_</td><td>Traité — statuts volumes, chapitres, notes, prompts</td></tr>
+          <tr><td>tv_dg_</td><td>Dégustation — fiches vin, cave</td></tr>
+          <tr><td>tv_rc_</td><td>Recettes — toutes les fiches recettes</td></tr>
+          <tr><td>tv_rs_</td><td>Réseau — contacts, interactions</td></tr>
+          <tr><td>tv_pj_</td><td>Projets — idées, vision, lieux par entité</td></tr>
+          <tr><td>tv_fi_</td><td>Finances — transactions, objectifs, notes</td></tr>
+          <tr><td>tv_cu_</td><td>Curation — films, lectures, musique, lieux, divers</td></tr>
+        </table>
+      </section>
+
+      <!-- 6. Migration PWA -->
+      <section class="doc-section" id="s-pwa">
+        <div class="section-num">06</div>
+        <h2 class="section-title">Prochaine étape — Migration PWA</h2>
+        <p class="section-intro">Le système HTML local est la v1 — robuste, privée, sans dépendances. La v2 sera une PWA construite avec Claude Code : même design, même logique, mais synchronisation automatique entre appareils et installation native sur tous les écrans.</p>
+
+        <h3 class="sub-title">Pourquoi attendre</h3>
+        <p class="prose">La migration PWA est un chantier technique qui vaut la peine d'être bien fait une seule fois. Avant de le lancer, il faut avoir utilisé le système pendant quelques semaines pour savoir ce qui fonctionne vraiment, ce qui manque, ce qui peut être simplifié. Modifier une PWA hébergée est plus lourd que modifier un fichier HTML local.</p>
+        <p class="prose">L'export/import manuel permet de tenir confortablement pendant cette phase de validation, sans perdre de données et sans friction excessive.</p>
+
+        <h3 class="sub-title">Ce que la migration changera</h3>
+        <div class="rules">
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Synchronisation automatique</strong> entre ASUS, Tab S9 et Pixel 8 Pro via une base de données distante (Supabase ou PocketBase). Ce que tu saisis sur le Pixel apparaît immédiatement sur l'ASUS.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Installation native</strong> sur Android et Windows — icône sur l'écran d'accueil ou le bureau, plein écran sans barre d'URL, expérience indiscernable d'une vraie app.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Accès hors-ligne garanti</strong> via Service Worker — les apps fonctionnent sans connexion, les modifications se synchronisent dès que le réseau revient.</div>
+          </div>
+          <div class="rule">
+            <div class="rule-icon">→</div>
+            <div class="rule-text"><strong>Sauvegardes automatiques</strong> — les données sont hébergées, plus de risque de perte si Chrome est réinitialisé ou si un appareil casse.</div>
+          </div>
+        </div>
+
+        <h3 class="sub-title">Ce que la migration ne changera pas</h3>
+        <p class="prose">Le design, les couleurs, la typographie, la logique de chaque app, les workflows. Les dix fichiers HTML actuels sont la base de travail pour Claude Code — la structure est déjà définie, le design system déjà codé. La migration est une refonte technique, pas éditoriale. Tout ce que tu construis maintenant est directement réutilisable.</p>
+
+        <h3 class="sub-title">Quand lancer la migration</h3>
+        <div class="workflow">
+          <div class="wf-step">
+            <div class="wf-num">1</div>
+            <div class="wf-body">
+              <div class="wf-title">Valider le système HTML (maintenant → 3–4 semaines)</div>
+              <div class="wf-desc">Utiliser toutes les apps dans les conditions réelles. Noter ce qui manque, ce qui grince, ce qui mériterait d'être différent. L'export/import manuel assure la continuité des données entre appareils pendant cette période.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">2</div>
+            <div class="wf-body">
+              <div class="wf-title">Préparer le brief (avec Claude)</div>
+              <div class="wf-desc">Claude produit un document complet pour Claude Code : architecture PWA, choix de la base (Supabase recommandé), schéma de données, plan de migration depuis le localStorage, ordre d'implémentation par app.</div>
+            </div>
+          </div>
+          <div class="wf-step">
+            <div class="wf-num">3</div>
+            <div class="wf-body">
+              <div class="wf-title">Migration avec Claude Code</div>
+              <div class="wf-desc">Claude Code construit la PWA à partir du brief et des fichiers HTML existants. Migration des données localStorage vers la base distante via l'outil d'import. Déploiement sur un hébergement statique (Vercel ou Netlify, gratuit).</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. Historique -->
+      <section class="doc-section" id="s-historique">
+        <div class="section-num">07</div>
+        <h2 class="section-title">Historique des versions</h2>
+
+        <div class="version-block">
+          <div class="vb-date">VERSION 1.1 — Mars 2026</div>
+          <div class="vb-list">
+            <div class="vb-item">hub.html — ajout de l'export/import global localStorage (boutons Exporter / Importer dans le header)</div>
+            <div class="vb-item">guide.html — section Données & synchronisation entièrement réécrite avec pédagogie complète sur localStorage, export/import, répartition par appareil, sauvegardes</div>
+          </div>
+        </div>
+
+        <div class="version-block" style="margin-top:12px">
+          <div class="vb-date">VERSION 1.0 — Mars 2026</div>
+          <div class="vb-list">
+            <div class="vb-item">Création des dix fichiers HTML du système Tableau Vert</div>
+            <div class="vb-item">Design system OLED défini : fond #EAF1E6, dégradé de verts, Cormorant Garamond + DM Sans</div>
+            <div class="vb-item">hub.html — horloge, note rapide, météo mentale, focus, tâches, avancement Traité, notes récentes</div>
+            <div class="vb-item">carnets.html — cinq carnets, mode lecture ebook, micro, recherche globale</div>
+            <div class="vb-item">traite.html — 22 volumes avec chapitres pré-remplis, frise 7 phases, prompts Perplexity</div>
+            <div class="vb-item">degustation.html — fiches complètes et rapides, cave, accords, bibliothèque filtrée</div>
+            <div class="vb-item">recettes.html — format Traité, statut à approuver / approuvée, micro sur trois champs, export JSON</div>
+            <div class="vb-item">reseau.html — 14 vignerons pré-remplis, huit catégories, journal interactions, relances automatiques</div>
+            <div class="vb-item">projets.html — cinq entités Tableau Vert, kanban, vision moodboard, lieux repérés</div>
+            <div class="vb-item">finances.html — transactions revenus/dépenses, graphe six mois, objectifs d'épargne</div>
+            <div class="vb-item">curation.html — films, lectures, musique, lieux, divers avec filtres et notes étoiles</div>
+            <div class="vb-item">guide.html — document de référence du système</div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Clock ──────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+// ── TOC ────────────────────────────────────────────────────
+const TOC = [
+  { id:'s-overview',   label:'Vue d\'ensemble' },
+  { id:'s-install',    label:'Installation' },
+  { id:'s-workflow',   label:'Workflows' },
+  { id:'s-traite',     label:'Protocole Traité' },
+  { id:'s-donnees',    label:'Données & synchronisation' },
+  { id:'s-pwa',        label:'Migration PWA' },
+  { id:'s-historique', label:'Historique' },
+]
+
+document.getElementById('toc').innerHTML = TOC.map(t =>
+  `<a class="toc-link" href="#${t.id}" onclick="scrollTo('${t.id}')">${t.label}</a>`
+).join('')
+
+function scrollTo(id) {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+// Active TOC link on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.toc-link').forEach(l => {
+        l.classList.toggle('active', l.getAttribute('href') === '#' + e.target.id)
+      })
+    }
+  })
+}, { rootMargin: '-20% 0px -70% 0px' })
+
+TOC.forEach(t => {
+  const el = document.getElementById(t.id)
+  if (el) observer.observe(el)
+})
+</script>
+</body>
+</html>

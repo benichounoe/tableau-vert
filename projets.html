@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Projets — Tableau Vert</title><style>
+:root {
+  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
+  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
+  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
+  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
+@media(max-width:900px){.wrap{padding:32px 24px 72px}}
+@media(max-width:600px){.wrap{padding:24px 16px 80px}}
+
+.header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:40px;animation:up .5s ease both}
+.header-left{display:flex;align-items:baseline;gap:24px}
+.back{font-family:var(--serif);font-size:.95rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.back:hover{color:var(--cream-dim)}
+.logo{font-family:var(--serif);font-size:1.9rem;font-weight:500;line-height:1}
+.logo em{font-style:italic;color:var(--green-lt);font-weight:400}
+#clock{font-family:var(--serif);font-size:1.6rem;font-weight:500}
+#date-disp{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+
+.slabel{font-family:var(--serif);font-size:.78rem;color:var(--muted);letter-spacing:.1em;margin-bottom:16px;font-weight:500;display:flex;align-items:center;gap:14px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn{padding:7px 18px;border-radius:24px;font-family:var(--sans);font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid var(--border2);background:transparent;color:var(--muted)}
+.btn:hover{color:var(--cream-dim)}
+.btn-primary{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+.btn-primary:hover{background:var(--green);color:var(--bg)}
+.btn-sm{padding:5px 14px;font-size:.75rem}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+
+/* ── ENTITÉS CONFIG ── */
+/* Cave, Bar, Restauration, Édition, Résidence */
+.entites = [...]  /* handled in JS */
+
+/* ── Layout ── */
+.main{display:grid;grid-template-columns:260px 1fr;gap:32px;animation:up .5s .06s ease both}
+@media(max-width:900px){.main{grid-template-columns:1fr}}
+
+/* Sidebar */
+.sidebar{display:flex;flex-direction:column;gap:16px}
+.ent-nav{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ent-btn{display:flex;align-items:center;gap:12px;width:100%;padding:14px 18px;background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--muted);font-family:var(--serif);font-size:.95rem;font-weight:500;cursor:pointer;transition:all .2s;text-align:left}
+.ent-btn:last-child{border-bottom:none}
+.ent-btn:hover{background:var(--surface2);color:var(--cream-dim)}
+.ent-btn.active{background:var(--surface2);color:var(--cream)}
+.ent-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.ent-count{margin-left:auto;font-family:var(--sans);font-size:.68rem;color:var(--muted);font-weight:400}
+
+.sidebar-idea{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.idea-quick-ta{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:var(--sans);font-size:.88rem;resize:none;outline:none;line-height:1.6;min-height:80px;transition:border-color .2s}
+.idea-quick-ta:focus{border-color:var(--border2)}
+.idea-quick-ta::placeholder{color:var(--muted)}
+
+/* Main panel */
+.panel-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.panel-title{font-family:var(--serif);font-size:1.6rem;font-weight:500;line-height:1}
+.panel-title em{font-style:italic;font-weight:400}
+.panel-desc{font-family:var(--serif);font-style:italic;font-size:.88rem;color:var(--muted);margin-top:4px}
+
+/* Phases / statuts */
+.kanban{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:36px}
+@media(max-width:800px){.kanban{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.kanban{grid-template-columns:1fr}}
+
+.kanban-col{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.kanban-title{font-family:var(--serif);font-size:.82rem;font-weight:600;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between}
+.kanban-count{font-family:var(--sans);font-size:.68rem;color:var(--muted);font-weight:400}
+.kanban-items{display:flex;flex-direction:column;gap:8px;min-height:40px}
+
+.idea-card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:13px 14px;cursor:pointer;transition:all .2s;position:relative}
+.idea-card:hover{background:var(--surface2);border-color:var(--border2);transform:translateY(-1px)}
+.idea-card:hover .del-mini{opacity:1}
+.ic-title{font-family:var(--serif);font-size:.92rem;font-weight:500;color:var(--cream);line-height:1.3;margin-bottom:4px}
+.ic-desc{font-size:.78rem;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.5}
+.ic-tag{font-size:.63rem;font-weight:500;margin-top:6px}
+.del-mini{position:absolute;top:6px;right:6px;background:none;border:none;color:var(--muted);font-size:.75rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 5px;border-radius:4px}
+.del-mini:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+
+/* Moodboard / vision */
+.vision-section{margin-bottom:32px}
+.vision-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:700px){.vision-grid{grid-template-columns:1fr}}
+
+.vision-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.vc-label{font-family:var(--serif);font-size:.75rem;color:var(--muted);font-weight:500;letter-spacing:.08em;margin-bottom:10px}
+textarea.vc-ta{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 14px;color:var(--cream-dim);font-family:var(--serif);font-size:.95rem;font-style:italic;resize:vertical;outline:none;line-height:1.7;transition:border-color .2s;min-height:100px}
+textarea.vc-ta:focus{border-color:var(--border2);color:var(--cream)}
+textarea.vc-ta::placeholder{color:var(--muted);font-style:italic}
+
+/* Lieux */
+.lieux-list{display:flex;flex-direction:column;gap:10px}
+.lieu-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:16px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .2s}
+.lieu-item:hover{background:var(--surface2);border-color:var(--border2)}
+.lieu-item:hover .del-btn{opacity:1}
+.li-main{flex:1}
+.li-name{font-family:var(--serif);font-size:1rem;font-weight:500;color:var(--cream)}
+.li-address{font-size:.8rem;color:var(--muted);margin-top:2px}
+.li-note{font-size:.82rem;color:var(--cream-dim);margin-top:6px;font-style:italic}
+.li-status{font-size:.68rem;font-weight:500;padding:3px 10px;border-radius:12px;border:1px solid;white-space:nowrap;flex-shrink:0}
+.del-btn{background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 7px;border-radius:4px;font-family:var(--sans)}
+.del-btn:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+
+.empty-state{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--muted);text-align:center;padding:32px 0}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;backdrop-filter:blur(4px)}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);width:100%;max-width:680px;padding:36px;position:relative;animation:up .3s ease both}
+@media(max-width:600px){.modal{padding:22px 16px}}
+.modal-close{position:absolute;top:20px;right:20px;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;transition:color .2s;padding:4px 8px}
+.modal-close:hover{color:var(--cream)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.field:last-child{margin-bottom:0}
+.flabel{font-family:var(--serif);font-size:.75rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
+input.fi,textarea.fi,select.fi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s;width:100%}
+input.fi:focus,textarea.fi:focus,select.fi:focus{border-color:var(--border2)}
+input.fi::placeholder,textarea.fi::placeholder{color:var(--muted)}
+select.fi option{background:var(--bg2)}
+textarea.fi{resize:vertical;line-height:1.6}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface2);border:1px solid var(--green);color:var(--green-lt);padding:10px 22px;border-radius:28px;font-size:.82rem;transition:transform .28s ease;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Tableau <em>Vert</em> — Projets</div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="main">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="ent-nav" id="entNav"></div>
+
+      <div class="sidebar-idea">
+        <div class="slabel" style="margin-bottom:12px">Idée rapide</div>
+        <textarea class="idea-quick-ta" id="quickIdea" placeholder="Une idée, note-la maintenant…"></textarea>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <select class="fi" id="quickEnt" style="flex:1;padding:7px 12px;font-size:.8rem"></select>
+          <button class="btn btn-primary btn-sm" onclick="saveQuickIdea()">Ajouter</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Panel principal -->
+    <div id="mainPanel"></div>
+
+  </div>
+</div>
+
+<!-- Modal idée -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config entités ─────────────────────────────────────────
+const ENTITES = [
+  {
+    k: 'cave',
+    name: 'Cave à vin',
+    color: '#3A7850',
+    desc: '700–1000 références, majorité nature français, sourcing direct vignerons',
+    statuts: ['Idée','À explorer','En cours','Validé'],
+    visionFields: ['Ambiance & identité','Sélection & critères','Sourcing & vignerons','Modèle économique'],
+    lieux: true,
+  },
+  {
+    k: 'bar',
+    name: 'Bar à vin',
+    color: '#4A9868',
+    desc: 'Bar ouvert, service au verre, petite restauration, musique',
+    statuts: ['Idée','À explorer','En cours','Validé'],
+    visionFields: ['Ambiance & identité','Offre & carte','Service & équipe','Modèle économique'],
+    lieux: true,
+  },
+  {
+    k: 'restauration',
+    name: 'Restauration',
+    color: '#5AAA78',
+    desc: 'Concept gastronomique, table d\'hôtes ou format bistro étoilé subversif',
+    statuts: ['Idée','À explorer','En cours','Validé'],
+    visionFields: ['Concept & identité','Carte & saisonnalité','Service & couverture','Cuisine & équipe'],
+    lieux: true,
+  },
+  {
+    k: 'edition',
+    name: 'Maison d\'édition',
+    color: '#6AB888',
+    desc: 'Traité de Référence + autres publications, distribution, partenaires',
+    statuts: ['Idée','À explorer','En cours','Validé'],
+    visionFields: ['Ligne éditoriale','Distribution & partenaires','Modèle économique','Calendrier'],
+    lieux: false,
+  },
+  {
+    k: 'residence',
+    name: 'Résidence chefs',
+    color: '#88C898',
+    desc: 'Invitations de chefs en résidence, pop-ups, collaborations créatives',
+    statuts: ['Idée','À explorer','En cours','Validé'],
+    visionFields: ['Concept & format','Chefs & réseau','Logistique & espace','Modèle économique'],
+    lieux: false,
+  },
+]
+
+// ── Storage ────────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_pj_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_pj_' + k, JSON.stringify(v))
+}
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+function getIdees(k)     { return S.get('idees_' + k) || [] }
+function saveIdees(k, a) { S.set('idees_' + k, a) }
+function getVision(k)    { return S.get('vision_' + k) || {} }
+function saveVision(k, v){ S.set('vision_' + k, v) }
+function getLieux(k)     { return S.get('lieux_' + k) || [] }
+function saveLieux(k, a) { S.set('lieux_' + k, a) }
+
+// ── Clock ──────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg; el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── State ──────────────────────────────────────────────────
+let currentEnt = 'cave'
+
+// ── Sidebar nav ────────────────────────────────────────────
+function buildNav() {
+  const el = document.getElementById('entNav')
+  // Quick idea select
+  const sel = document.getElementById('quickEnt')
+  sel.innerHTML = ENTITES.map(e => `<option value="${e.k}">${e.name}</option>`).join('')
+
+  el.innerHTML = ENTITES.map(e => {
+    const count = getIdees(e.k).length
+    return `<button class="ent-btn ${currentEnt === e.k ? 'active' : ''}" onclick="switchEnt('${e.k}',this)">
+      <span class="ent-dot" style="background:${e.color}"></span>
+      <span>${e.name}</span>
+      <span class="ent-count">${count}</span>
+    </button>`
+  }).join('')
+}
+
+function switchEnt(k, btn) {
+  currentEnt = k
+  document.querySelectorAll('.ent-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  renderPanel()
+}
+
+// ── Idée rapide ────────────────────────────────────────────
+function saveQuickIdea() {
+  const txt = document.getElementById('quickIdea').value.trim()
+  if (!txt) return
+  const k    = document.getElementById('quickEnt').value
+  const idees = getIdees(k)
+  idees.unshift({ id: Date.now(), titre: txt, desc: '', statut: 0, time: new Date().toISOString() })
+  saveIdees(k, idees)
+  document.getElementById('quickIdea').value = ''
+  if (currentEnt === k) renderPanel()
+  buildNav()
+  toast('Idée ajoutée')
+}
+
+// ── Panel principal ────────────────────────────────────────
+function renderPanel() {
+  const ent    = ENTITES.find(e => e.k === currentEnt)
+  const idees  = getIdees(currentEnt)
+  const vision = getVision(currentEnt)
+  const lieux  = getLieux(currentEnt)
+  const el     = document.getElementById('mainPanel')
+
+  // Kanban par statut
+  const kanbanHTML = `
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">${ent.name}</div>
+        <div class="panel-desc">${ent.desc}</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewIdee()">Nouvelle idée</button>
+    </div>
+
+    <div class="slabel">Idées & projets</div>
+    <div class="kanban">
+      ${ent.statuts.map((s, si) => {
+        const items = idees.filter(i => (i.statut||0) === si)
+        return `<div class="kanban-col" style="border-top:2px solid ${ent.color}${40 + si*20}">
+          <div class="kanban-title" style="color:${ent.color}">
+            ${s} <span class="kanban-count">${items.length}</span>
+          </div>
+          <div class="kanban-items">
+            ${items.length ? items.map(idea => `
+              <div class="idea-card" onclick="openIdee(${idea.id})">
+                <button class="del-mini" onclick="event.stopPropagation();delIdee(${idea.id})">×</button>
+                <div class="ic-title">${esc(idea.titre)}</div>
+                ${idea.desc ? `<div class="ic-desc">${esc(idea.desc)}</div>` : ''}
+              </div>
+            `).join('') : `<div style="font-size:.75rem;color:var(--muted);font-style:italic;font-family:var(--serif);padding:4px 0">—</div>`}
+          </div>
+        </div>`
+      }).join('')}
+    </div>
+  `
+
+  // Vision / moodboard
+  const visionHTML = `
+    <div class="vision-section">
+      <div class="slabel">Vision & moodboard</div>
+      <div class="vision-grid">
+        ${ent.visionFields.map(f => {
+          const key = f.toLowerCase().replace(/[^a-z]/g,'_')
+          return `<div class="vision-card">
+            <div class="vc-label">${f}</div>
+            <textarea class="vc-ta" placeholder="${f}…" oninput="saveVisionField('${key}',this.value)">${esc(vision[key]||'')}</textarea>
+          </div>`
+        }).join('')}
+      </div>
+    </div>
+  `
+
+  // Lieux
+  const lieuxHTML = ent.lieux ? `
+    <div>
+      <div class="slabel" style="margin-bottom:12px">Lieux repérés</div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:14px">
+        <button class="btn btn-sm btn-primary" onclick="openNewLieu()">Ajouter un lieu</button>
+      </div>
+      <div class="lieux-list" id="lieuxList">
+        ${renderLieuxHTML(lieux, ent.color)}
+      </div>
+    </div>
+  ` : ''
+
+  el.innerHTML = kanbanHTML + visionHTML + lieuxHTML
+}
+
+function renderLieuxHTML(lieux, color) {
+  if (!lieux.length) return '<div class="empty-state">Aucun lieu repéré pour l\'instant.</div>'
+  const statusColors = {
+    'Repéré':     { c:'#4A6848', b:'rgba(122,80,48,0.10)' },
+    'À visiter':  { c:'#7A5030', b:'rgba(122,80,48,0.12)' },
+    'Visité':     { c:'#3A7850', b:'rgba(46,96,64,0.12)' },
+    'Négociation':{ c:'#4A78B0', b:'rgba(58,90,138,0.12)' },
+    'Écarté':     { c:'#5A7858', b:'#DDE8D8' },
+  }
+  return lieux.map(l => {
+    const sc = statusColors[l.statut] || statusColors['Repéré']
+    return `<div class="lieu-item" onclick="openLieu(${l.id})">
+      <div class="li-main">
+        <div class="li-name">${esc(l.nom)}</div>
+        ${l.adresse ? `<div class="li-address">${esc(l.adresse)}</div>` : ''}
+        ${l.note ? `<div class="li-note">${esc(l.note)}</div>` : ''}
+      </div>
+      <span class="li-status" style="color:${sc.c};background:${sc.b};border-color:${sc.c}40">${l.statut||'Repéré'}</span>
+      <button class="del-btn" onclick="event.stopPropagation();delLieu(${l.id})">×</button>
+    </div>`
+  }).join('')
+}
+
+// ── Vision save ────────────────────────────────────────────
+function saveVisionField(key, val) {
+  const v = getVision(currentEnt)
+  v[key] = val
+  saveVision(currentEnt, v)
+}
+
+// ── Idées CRUD ─────────────────────────────────────────────
+function openNewIdee() {
+  const ent = ENTITES.find(e => e.k === currentEnt)
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;margin-bottom:22px">Nouvelle idée — ${ent.name}</div>
+    <div class="field"><div class="flabel">Titre</div><input class="fi" id="mi-titre" placeholder="Nom de l'idée ou du projet"></div>
+    <div class="field"><div class="flabel">Description</div><textarea class="fi" id="mi-desc" rows="4" placeholder="Développe l'idée, le concept, les contraintes…"></textarea></div>
+    <div class="field">
+      <div class="flabel">Statut</div>
+      <select class="fi" id="mi-statut">
+        ${ent.statuts.map((s,i) => `<option value="${i}">${s}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn" onclick="closeModalDirect()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveIdee(null)">Ajouter</button>
+    </div>
+  `
+  openOverlay()
+}
+
+function openIdee(id) {
+  const idee = getIdees(currentEnt).find(i => i.id === id)
+  if (!idee) return
+  const ent  = ENTITES.find(e => e.k === currentEnt)
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;margin-bottom:22px">Modifier l'idée</div>
+    <div class="field"><div class="flabel">Titre</div><input class="fi" id="mi-titre" value="${esc(idee.titre)}"></div>
+    <div class="field"><div class="flabel">Description</div><textarea class="fi" id="mi-desc" rows="5">${esc(idee.desc||'')}</textarea></div>
+    <div class="field">
+      <div class="flabel">Statut</div>
+      <select class="fi" id="mi-statut">
+        ${ent.statuts.map((s,i) => `<option value="${i}" ${idee.statut===i?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px">
+      <button class="btn btn-danger btn-sm" onclick="delIdee(${id});closeModalDirect()">Supprimer</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="closeModalDirect()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveIdee(${id})">Enregistrer</button>
+      </div>
+    </div>
+  `
+  openOverlay()
+}
+
+function saveIdee(id) {
+  const titre = document.getElementById('mi-titre').value.trim()
+  if (!titre) { toast('Titre requis'); return }
+  const idees = getIdees(currentEnt)
+  const data  = {
+    id:     id || Date.now(),
+    titre,
+    desc:   document.getElementById('mi-desc').value.trim(),
+    statut: parseInt(document.getElementById('mi-statut').value),
+    time:   id ? (idees.find(i=>i.id===id)?.time || new Date().toISOString()) : new Date().toISOString(),
+  }
+  if (id) {
+    const idx = idees.findIndex(i => i.id === id)
+    if (idx >= 0) idees[idx] = data
+  } else {
+    idees.unshift(data)
+  }
+  saveIdees(currentEnt, idees)
+  closeModalDirect()
+  renderPanel()
+  buildNav()
+  toast(id ? 'Idée mise à jour' : 'Idée ajoutée')
+}
+
+function delIdee(id) {
+  saveIdees(currentEnt, getIdees(currentEnt).filter(i => i.id !== id))
+  renderPanel()
+  buildNav()
+}
+
+// ── Lieux CRUD ─────────────────────────────────────────────
+function openNewLieu() {
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;margin-bottom:22px">Nouveau lieu</div>
+    <div class="field"><div class="flabel">Nom</div><input class="fi" id="ml-nom" placeholder="Nom du lieu"></div>
+    <div class="field"><div class="flabel">Adresse / Quartier</div><input class="fi" id="ml-adresse" placeholder="Rue, arrondissement, ville…"></div>
+    <div class="field"><div class="flabel">Note</div><textarea class="fi" id="ml-note" rows="3" placeholder="Pourquoi ce lieu, ce qui plaît, les points à vérifier…"></textarea></div>
+    <div class="field">
+      <div class="flabel">Statut</div>
+      <select class="fi" id="ml-statut">
+        <option>Repéré</option><option>À visiter</option><option>Visité</option>
+        <option>Négociation</option><option>Écarté</option>
+      </select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn" onclick="closeModalDirect()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveLieu(null)">Ajouter</button>
+    </div>
+  `
+  openOverlay()
+}
+
+function openLieu(id) {
+  const lieu = getLieux(currentEnt).find(l => l.id === id)
+  if (!lieu) return
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;margin-bottom:22px">Modifier le lieu</div>
+    <div class="field"><div class="flabel">Nom</div><input class="fi" id="ml-nom" value="${esc(lieu.nom)}"></div>
+    <div class="field"><div class="flabel">Adresse / Quartier</div><input class="fi" id="ml-adresse" value="${esc(lieu.adresse||'')}"></div>
+    <div class="field"><div class="flabel">Note</div><textarea class="fi" id="ml-note" rows="3">${esc(lieu.note||'')}</textarea></div>
+    <div class="field">
+      <div class="flabel">Statut</div>
+      <select class="fi" id="ml-statut">
+        ${['Repéré','À visiter','Visité','Négociation','Écarté'].map(s =>
+          `<option ${lieu.statut===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px">
+      <button class="btn btn-danger btn-sm" onclick="delLieu(${id});closeModalDirect()">Supprimer</button>
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="closeModalDirect()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveLieu(${id})">Enregistrer</button>
+      </div>
+    </div>
+  `
+  openOverlay()
+}
+
+function saveLieu(id) {
+  const nom = document.getElementById('ml-nom').value.trim()
+  if (!nom) { toast('Nom requis'); return }
+  const lieux = getLieux(currentEnt)
+  const data  = {
+    id:      id || Date.now(),
+    nom,
+    adresse: document.getElementById('ml-adresse').value.trim(),
+    note:    document.getElementById('ml-note').value.trim(),
+    statut:  document.getElementById('ml-statut').value,
+    time:    new Date().toISOString(),
+  }
+  if (id) {
+    const idx = lieux.findIndex(l => l.id === id)
+    if (idx >= 0) lieux[idx] = data
+  } else {
+    lieux.unshift(data)
+  }
+  saveLieux(currentEnt, lieux)
+  closeModalDirect()
+  renderPanel()
+  toast(id ? 'Lieu mis à jour' : 'Lieu ajouté')
+}
+
+function delLieu(id) {
+  saveLieux(currentEnt, getLieux(currentEnt).filter(l => l.id !== id))
+  renderPanel()
+}
+
+// ── Modal helpers ──────────────────────────────────────────
+function openOverlay() {
+  document.getElementById('overlay').classList.add('open')
+  document.body.style.overflow = 'hidden'
+}
+function closeModal(e) { if (e.target === document.getElementById('overlay')) closeModalDirect() }
+function closeModalDirect() {
+  document.getElementById('overlay').classList.remove('open')
+  document.body.style.overflow = ''
+}
+
+// ── Init ───────────────────────────────────────────────────
+buildNav()
+renderPanel()
+</script>
+</body>
+</html>

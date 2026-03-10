@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Dégustation — Tableau Vert</title><style>
+:root {
+  --bg:        #EAF1E6;
+  --bg2:       #DDE8D8;
+  --surface:   #F0F5EE;
+  --surface2:  #E8F0E4;
+  --border:    rgba(80,110,78,0.22);
+  --border2:   rgba(80,110,78,0.38);
+  --green:     #2E6040;
+  --green-lt:  #3A7850;
+  --green-dim: rgba(46,96,64,0.12);
+  --cream:     #1A2E18;
+  --cream-dim: #4A6848;
+  --muted:     #5A7858;
+  --ocre:      #7A5030;
+  --ocre-dim:  rgba(122,80,48,0.12);
+  --red:       #A03030;
+  --red-dim:   rgba(160,48,48,0.10);
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans:  'DM Sans', sans-serif;
+  --r: 14px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%); color: var(--cream); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 48px 48px 72px; }
+@media (max-width: 900px) { .wrap { padding: 32px 24px 72px; } }
+@media (max-width: 600px) { .wrap { padding: 24px 16px 80px; } }
+
+/* Header */
+.header { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 40px; animation: up .5s ease both; }
+.header-left { display: flex; align-items: baseline; gap: 24px; }
+.back { font-family: var(--serif); font-size: .95rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+.back:hover { color: var(--cream-dim); }
+.logo { font-family: var(--serif); font-size: 1.9rem; font-weight: 500; line-height: 1; }
+.logo em { font-style: italic; color: var(--green-lt); font-weight: 400; }
+#clock { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; }
+#date-disp { font-size: .78rem; color: var(--muted); margin-top: 3px; text-align: right; }
+
+/* Tabs nav */
+.tabs-nav { display: flex; gap: 4px; margin-bottom: 32px; border-bottom: 1px solid var(--border); animation: up .5s .06s ease both; }
+.tab { padding: 10px 22px 12px; border: 1px solid transparent; border-bottom: none; border-radius: 10px 10px 0 0; background: transparent; color: var(--muted); font-family: var(--serif); font-size: .95rem; font-weight: 500; cursor: pointer; transition: all .2s; position: relative; bottom: -1px; }
+.tab:hover { color: var(--cream-dim); }
+.tab.active { background: var(--surface); border-color: var(--border2); border-top: 2px solid var(--green-lt); color: var(--cream); z-index: 2; }
+
+.tab-panel { display: none; animation: up .3s ease both; }
+.tab-panel.active { display: block; }
+
+/* Slabel */
+.slabel { font-family: var(--serif); font-size: .78rem; color: var(--muted); letter-spacing: .1em; margin-bottom: 16px; font-weight: 500; display: flex; align-items: center; gap: 14px; }
+.slabel::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* Buttons */
+.btn { padding: 7px 18px; border-radius: 24px; font-family: var(--sans); font-size: .8rem; font-weight: 500; cursor: pointer; transition: all .2s; border: 1px solid var(--border2); background: transparent; color: var(--muted); }
+.btn:hover { color: var(--cream-dim); }
+.btn-primary { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
+.btn-primary:hover { background: var(--green); color: var(--bg); }
+.btn-sm { padding: 5px 14px; font-size: .75rem; }
+.btn-danger { border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: var(--red-dim); }
+
+/* ── NOUVELLE FICHE ── */
+.fiche-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+@media (max-width: 720px) { .fiche-grid { grid-template-columns: 1fr; } }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 24px; }
+
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+.flabel { font-family: var(--serif); font-size: .75rem; color: var(--muted); font-weight: 500; letter-spacing: .06em; }
+
+input.fi, textarea.fi, select.fi {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: .88rem;
+  font-weight: 400;
+  outline: none;
+  transition: border-color .2s;
+  width: 100%;
+}
+input.fi:focus, textarea.fi:focus, select.fi:focus { border-color: var(--border2); }
+input.fi::placeholder, textarea.fi::placeholder { color: var(--muted); }
+select.fi option { background: var(--bg2); }
+textarea.fi { resize: vertical; line-height: 1.6; }
+
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+/* Note étoiles */
+.stars { display: flex; gap: 8px; margin-top: 2px; }
+.star { font-size: 1.4rem; cursor: pointer; color: var(--border2); transition: color .15s; line-height: 1; font-family: serif; }
+.star.on { color: var(--ocre); }
+.star:hover { color: var(--ocre); }
+
+/* Défauts */
+.defauts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.defaut-btn { padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: all .2s; }
+.defaut-btn.on { background: var(--red-dim); border-color: var(--red); color: #A04040; }
+
+/* Cave statut */
+.cave-status { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
+.cs-btn { padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: all .2s; }
+.cs-btn.on[data-cs="garder"]  { background: var(--ocre-dim); border-color: var(--ocre); color: #9A6840; }
+.cs-btn.on[data-cs="prêt"]    { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
+.cs-btn.on[data-cs="ouvrir"]  { background: rgba(46,96,64,0.10); border-color: #4A8A28; color: #5A9A40; }
+
+/* Mode rapide */
+.rapide-card { max-width: 560px; }
+.rapide-card .card { padding: 28px; }
+
+/* ── BIBLIOTHÈQUE ── */
+.biblio-top { display: flex; gap: 12px; align-items: center; margin-bottom: 24px; flex-wrap: wrap; }
+.search-in { background: var(--surface); border: 1px solid var(--border); border-radius: 28px; padding: 9px 18px; color: var(--cream); font-family: var(--sans); font-size: .88rem; outline: none; transition: border-color .2s; width: 280px; }
+.search-in:focus { border-color: var(--border2); }
+.search-in::placeholder { color: var(--muted); }
+.filter-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn { padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: all .2s; }
+.filter-btn.on { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
+
+.fiches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+
+.fiche-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 20px;
+  cursor: pointer;
+  transition: all .22s;
+  position: relative;
+}
+.fiche-card:hover { border-color: var(--border2); background: var(--surface2); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+
+.fc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.fc-vigneron { font-family: var(--serif); font-size: 1rem; font-weight: 600; color: var(--cream); }
+.fc-note { font-family: var(--serif); font-size: 1rem; color: var(--ocre); font-weight: 500; }
+.fc-cuvee { font-family: var(--serif); font-style: italic; font-size: .9rem; color: var(--cream-dim); margin-bottom: 6px; }
+.fc-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+.fc-tag { font-size: .68rem; color: var(--muted); font-weight: 500; }
+.fc-nez { font-size: .82rem; color: var(--cream-dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fc-defauts { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+.fc-defaut { font-size: .62rem; color: #A04040; background: var(--red-dim); border: 1px solid var(--red); padding: 2px 7px; border-radius: 8px; }
+.fc-cave { position: absolute; top: 14px; right: 14px; }
+.cave-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+.empty-state { font-family: var(--serif); font-style: italic; font-size: .95rem; color: var(--muted); text-align: center; padding: 48px 0; grid-column: 1/-1; }
+
+/* ── CAVE ── */
+.cave-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.cave-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px; transition: all .2s; }
+.cave-card:hover { border-color: var(--border2); background: var(--surface2); }
+.cc-vigneron { font-family: var(--serif); font-size: .95rem; font-weight: 600; color: var(--cream); margin-bottom: 3px; }
+.cc-cuvee { font-family: var(--serif); font-style: italic; font-size: .85rem; color: var(--cream-dim); margin-bottom: 8px; }
+.cc-meta { font-size: .75rem; color: var(--muted); margin-bottom: 10px; }
+.cc-fenetre { font-size: .75rem; color: var(--muted); margin-bottom: 10px; font-style: italic; }
+.cc-status { display: inline-block; font-size: .68rem; font-weight: 500; padding: 3px 10px; border-radius: 12px; }
+.cc-status.garder { background: var(--ocre-dim); border: 1px solid var(--ocre); color: #9A6840; }
+.cc-status.prêt   { background: var(--green-dim); border: 1px solid var(--green); color: var(--green-lt); }
+.cc-status.ouvrir { background: rgba(46,96,64,0.10); border: 1px solid #4A8A28; color: #5A9A40; }
+
+/* ── ACCORDS ── */
+.accords-search { max-width: 380px; margin-bottom: 24px; }
+.accord-row { display: flex; flex-direction: column; gap: 10px; }
+.accord-item { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 18px 22px; }
+.ai-vin { font-family: var(--serif); font-size: 1rem; font-weight: 600; color: var(--cream); margin-bottom: 4px; }
+.ai-cuvee { font-family: var(--serif); font-style: italic; font-size: .85rem; color: var(--cream-dim); margin-bottom: 8px; }
+.ai-accord { font-size: .85rem; color: var(--cream-dim); line-height: 1.55; border-left: 2px solid var(--green); padding-left: 12px; }
+
+/* ── MODAL ── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 100; backdrop-filter: blur(4px); animation: fadeIn .2s ease; }
+.overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 40px 20px; overflow-y: auto; }
+.modal { background: var(--bg2); border: 1px solid var(--border2); border-radius: var(--r); width: 100%; max-width: 760px; padding: 36px; position: relative; animation: up .3s ease both; }
+@media (max-width: 600px) { .modal { padding: 22px 16px; } }
+.modal-close { position: absolute; top: 20px; right: 20px; background: none; border: none; color: var(--muted); font-size: 1.2rem; cursor: pointer; transition: color .2s; padding: 4px 8px; }
+.modal-close:hover { color: var(--cream); }
+
+.modal-vigneron { font-family: var(--serif); font-size: 1.8rem; font-weight: 600; margin-bottom: 4px; }
+.modal-cuvee { font-family: var(--serif); font-style: italic; font-size: 1.1rem; color: var(--cream-dim); margin-bottom: 4px; }
+.modal-meta { font-size: .8rem; color: var(--muted); margin-bottom: 20px; }
+.modal-note { font-family: var(--serif); font-size: 1.1rem; color: var(--ocre); margin-bottom: 20px; }
+
+.modal-section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+.modal-slabel { font-family: var(--serif); font-size: .72rem; color: var(--muted); letter-spacing: .1em; font-weight: 500; margin-bottom: 8px; }
+.modal-text { font-size: .9rem; color: var(--cream-dim); line-height: 1.65; white-space: pre-wrap; }
+.modal-stars { display: flex; gap: 6px; }
+.modal-star { font-size: 1.2rem; color: var(--ocre); }
+
+/* Toast */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--surface2); border: 1px solid var(--green); color: var(--green-lt); padding: 10px 22px; border-radius: 28px; font-size: .82rem; transition: transform .28s ease; z-index: 300; white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+@keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Dégustation <em>& Cave</em></div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="tabs-nav">
+    <button class="tab active" data-tab="fiche"   onclick="switchTab('fiche',this)">Nouvelle fiche</button>
+    <button class="tab"        data-tab="rapide"  onclick="switchTab('rapide',this)">Saisie rapide</button>
+    <button class="tab"        data-tab="biblio"  onclick="switchTab('biblio',this)">Bibliothèque</button>
+    <button class="tab"        data-tab="cave"    onclick="switchTab('cave',this)">Cave</button>
+    <button class="tab"        data-tab="accords" onclick="switchTab('accords',this)">Accords</button>
+  </div>
+
+  <!-- ── NOUVELLE FICHE ── -->
+  <div class="tab-panel active" id="tab-fiche">
+    <div class="fiche-grid">
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="slabel">Identification</div>
+          <div class="field"><div class="flabel">Vigneron / Domaine</div><input class="fi" id="f-vigneron" placeholder="ex. Richard Leroy"></div>
+          <div class="field"><div class="flabel">Cuvée</div><input class="fi" id="f-cuvee" placeholder="ex. Les Noëls de Montbenault"></div>
+          <div class="row3">
+            <div class="field"><div class="flabel">Millésime</div><input class="fi" id="f-millesime" type="number" placeholder="2021" min="1900" max="2099"></div>
+            <div class="field"><div class="flabel">Cépage</div><input class="fi" id="f-cepage" placeholder="Chenin"></div>
+            <div class="field"><div class="flabel">Prix (€)</div><input class="fi" id="f-prix" type="number" placeholder="22"></div>
+          </div>
+          <div class="row2">
+            <div class="field"><div class="flabel">Région</div><input class="fi" id="f-region" placeholder="Anjou, Loire"></div>
+            <div class="field">
+              <div class="flabel">Couleur</div>
+              <select class="fi" id="f-couleur">
+                <option value="">—</option>
+                <option>Blanc</option>
+                <option>Rouge</option>
+                <option>Orange</option>
+                <option>Rosé</option>
+                <option>Pétillant</option>
+                <option>Doux</option>
+                <option>Oxydatif</option>
+              </select>
+            </div>
+          </div>
+          <div class="field"><div class="flabel">Contexte (où, avec qui)</div><input class="fi" id="f-contexte" placeholder="ex. Caveau du domaine, avec Tim"></div>
+        </div>
+
+        <div class="card">
+          <div class="slabel">Note & défauts</div>
+          <div class="field">
+            <div class="flabel">Note globale</div>
+            <div class="stars" id="stars">
+              <span class="star" data-v="1">★</span>
+              <span class="star" data-v="2">★</span>
+              <span class="star" data-v="3">★</span>
+              <span class="star" data-v="4">★</span>
+              <span class="star" data-v="5">★</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="flabel">Défauts</div>
+            <div class="defauts">
+              <button class="defaut-btn" data-d="bouchon" onclick="toggleDefaut(this)">Bouchon</button>
+              <button class="defaut-btn" data-d="souris"  onclick="toggleDefaut(this)">Souris</button>
+              <button class="defaut-btn" data-d="brett"   onclick="toggleDefaut(this)">Brett</button>
+              <button class="defaut-btn" data-d="volatile" onclick="toggleDefaut(this)">Volatile</button>
+              <button class="defaut-btn" data-d="oxydé"   onclick="toggleDefaut(this)">Oxydé</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="flabel">Statut cave</div>
+            <div class="cave-status">
+              <button class="cs-btn" data-cs="garder" onclick="toggleCaveStatus(this)">À garder</button>
+              <button class="cs-btn" data-cs="prêt"   onclick="toggleCaveStatus(this)">Prêt</button>
+              <button class="cs-btn" data-cs="ouvrir" onclick="toggleCaveStatus(this)">À ouvrir maintenant</button>
+            </div>
+          </div>
+          <div class="field"><div class="flabel">Fenêtre de dégustation</div><input class="fi" id="f-fenetre" placeholder="ex. 2024–2028"></div>
+          <div class="field"><div class="flabel">Quantité en cave</div><input class="fi" id="f-qte" type="number" placeholder="3" min="0"></div>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="slabel">Dégustation</div>
+          <div class="field"><div class="flabel">Robe</div><textarea class="fi" id="f-robe" rows="2" placeholder="Couleur, limpidité, viscosité…"></textarea></div>
+          <div class="field"><div class="flabel">Nez</div><textarea class="fi" id="f-nez" rows="3" placeholder="Arômes, intensité, évolution à l'air…"></textarea></div>
+          <div class="field"><div class="flabel">Bouche</div><textarea class="fi" id="f-bouche" rows="3" placeholder="Attaque, milieu, matière, acidité, tanins…"></textarea></div>
+          <div class="field"><div class="flabel">Finale</div><textarea class="fi" id="f-finale" rows="2" placeholder="Longueur, amertume, fraîcheur…"></textarea></div>
+        </div>
+        <div class="card">
+          <div class="slabel">Accords & notes perso</div>
+          <div class="field"><div class="flabel">Accord testé ou imaginé</div><textarea class="fi" id="f-accord" rows="2" placeholder="ex. Rillettes de sardine, tartine beurre / radis, fromage affiné…"></textarea></div>
+          <div class="field"><div class="flabel">Notes libres</div><textarea class="fi" id="f-notes" rows="3" placeholder="Impressions, contexte, à regoûter quand…"></textarea></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px">
+          <button class="btn" onclick="resetForm()">Effacer</button>
+          <button class="btn btn-primary" onclick="saveFiche()">Enregistrer la fiche</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── SAISIE RAPIDE ── -->
+  <div class="tab-panel" id="tab-rapide">
+    <div class="rapide-card">
+      <div class="card">
+        <div class="slabel">Saisie rapide</div>
+        <div class="field"><div class="flabel">Vigneron / Domaine</div><input class="fi" id="r-vigneron" placeholder="ex. Babass"></div>
+        <div class="field"><div class="flabel">Cuvée</div><input class="fi" id="r-cuvee" placeholder="Cuvée, millésime…"></div>
+        <div class="field"><div class="flabel">Impression en une phrase</div><textarea class="fi" id="r-impression" rows="2" placeholder="Ce que tu retiens, le moment, l'émotion…"></textarea></div>
+        <div class="field">
+          <div class="flabel">Note rapide</div>
+          <div class="stars" id="r-stars">
+            <span class="star" data-v="1">★</span>
+            <span class="star" data-v="2">★</span>
+            <span class="star" data-v="3">★</span>
+            <span class="star" data-v="4">★</span>
+            <span class="star" data-v="5">★</span>
+          </div>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:flex-end">
+          <button class="btn btn-primary" onclick="saveRapide()">Enregistrer</button>
+        </div>
+        <div style="margin-top:12px;font-family:var(--serif);font-style:italic;font-size:.82rem;color:var(--muted)">
+          La fiche rapide est complétable plus tard depuis la bibliothèque.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BIBLIOTHÈQUE ── -->
+  <div class="tab-panel" id="tab-biblio">
+    <div class="biblio-top">
+      <input type="text" class="search-in" id="searchIn" placeholder="Chercher vigneron, cépage, région…" oninput="renderBiblio()">
+      <div class="filter-row" id="filterRow">
+        <button class="filter-btn on" data-f="" onclick="setFilter(this,'')">Tous</button>
+        <button class="filter-btn" data-f="Blanc"      onclick="setFilter(this,'Blanc')">Blancs</button>
+        <button class="filter-btn" data-f="Rouge"      onclick="setFilter(this,'Rouge')">Rouges</button>
+        <button class="filter-btn" data-f="Orange"     onclick="setFilter(this,'Orange')">Oranges</button>
+        <button class="filter-btn" data-f="Pétillant"  onclick="setFilter(this,'Pétillant')">Pétillants</button>
+        <button class="filter-btn" data-f="Doux"       onclick="setFilter(this,'Doux')">Doux</button>
+        <button class="filter-btn" data-f="Oxydatif"   onclick="setFilter(this,'Oxydatif')">Oxydatifs</button>
+      </div>
+    </div>
+    <div class="fiches-grid" id="fichesGrid">
+      <div class="empty-state">Aucune fiche pour l'instant.</div>
+    </div>
+  </div>
+
+  <!-- ── CAVE ── -->
+  <div class="tab-panel" id="tab-cave">
+    <div class="slabel">Bouteilles en cave</div>
+    <div class="cave-grid" id="caveGrid">
+      <div class="empty-state" style="grid-column:1/-1">Aucune bouteille en cave.<br>Ajoute un statut cave dans tes fiches.</div>
+    </div>
+  </div>
+
+  <!-- ── ACCORDS ── -->
+  <div class="tab-panel" id="tab-accords">
+    <div class="accords-search">
+      <input type="text" class="search-in" style="width:100%" id="accordSearch" placeholder="Chercher un accord (poisson, fromage, fermenté…)" oninput="renderAccords()">
+    </div>
+    <div class="accord-row" id="accordRow">
+      <div class="empty-state">Aucun accord enregistré.<br>Remplis le champ accord dans tes fiches de dégustation.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal fiche complète -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Storage ─────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_dg_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_dg_' + k, JSON.stringify(v))
+}
+const esc = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+function getFiches() { return S.get('fiches') || [] }
+function saveFiches(arr) { S.set('fiches', arr) }
+
+// ── Clock ────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── Tabs ─────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById('tab-' + id).classList.add('active')
+  if (id === 'biblio')  renderBiblio()
+  if (id === 'cave')    renderCave()
+  if (id === 'accords') renderAccords()
+}
+
+// ── Stars ────────────────────────────────────────────────
+let currentNote = 0
+let rapideNote  = 0
+
+function initStars(containerId, storeKey) {
+  const container = document.getElementById(containerId)
+  const stars = container.querySelectorAll('.star')
+  stars.forEach(s => {
+    s.addEventListener('click', () => {
+      const v = parseInt(s.dataset.v)
+      if (containerId === 'stars') currentNote = v
+      else rapideNote = v
+      stars.forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= v))
+    })
+    s.addEventListener('mouseenter', () => {
+      const v = parseInt(s.dataset.v)
+      stars.forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= v))
+    })
+    s.addEventListener('mouseleave', () => {
+      const ref = containerId === 'stars' ? currentNote : rapideNote
+      stars.forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= ref))
+    })
+  })
+}
+
+// ── Défauts ──────────────────────────────────────────────
+function toggleDefaut(btn) { btn.classList.toggle('on') }
+function getDefauts() {
+  return [...document.querySelectorAll('.defaut-btn.on')].map(b => b.dataset.d)
+}
+
+// ── Cave status ──────────────────────────────────────────
+let caveStatus = ''
+function toggleCaveStatus(btn) {
+  const val = btn.dataset.cs
+  if (caveStatus === val) {
+    caveStatus = ''
+    document.querySelectorAll('.cs-btn').forEach(b => b.classList.remove('on'))
+  } else {
+    caveStatus = val
+    document.querySelectorAll('.cs-btn').forEach(b => b.classList.toggle('on', b.dataset.cs === val))
+  }
+}
+
+// ── Save fiche complète ──────────────────────────────────
+function saveFiche() {
+  const vigneron = document.getElementById('f-vigneron').value.trim()
+  if (!vigneron) { toast('Vigneron requis'); return }
+
+  const fiche = {
+    id:        Date.now(),
+    rapide:    false,
+    vigneron,
+    cuvee:     document.getElementById('f-cuvee').value.trim(),
+    millesime: document.getElementById('f-millesime').value,
+    cepage:    document.getElementById('f-cepage').value.trim(),
+    region:    document.getElementById('f-region').value.trim(),
+    couleur:   document.getElementById('f-couleur').value,
+    prix:      document.getElementById('f-prix').value,
+    contexte:  document.getElementById('f-contexte').value.trim(),
+    robe:      document.getElementById('f-robe').value.trim(),
+    nez:       document.getElementById('f-nez').value.trim(),
+    bouche:    document.getElementById('f-bouche').value.trim(),
+    finale:    document.getElementById('f-finale').value.trim(),
+    accord:    document.getElementById('f-accord').value.trim(),
+    notes:     document.getElementById('f-notes').value.trim(),
+    note:      currentNote,
+    defauts:   getDefauts(),
+    caveStatus,
+    fenetre:   document.getElementById('f-fenetre').value.trim(),
+    qte:       document.getElementById('f-qte').value,
+    time:      new Date().toISOString(),
+  }
+
+  const fiches = getFiches()
+  fiches.unshift(fiche)
+  saveFiches(fiches)
+  resetForm()
+  toast('Fiche enregistrée')
+}
+
+// ── Save fiche rapide ────────────────────────────────────
+function saveRapide() {
+  const vigneron = document.getElementById('r-vigneron').value.trim()
+  if (!vigneron) { toast('Vigneron requis'); return }
+
+  const fiche = {
+    id:         Date.now(),
+    rapide:     true,
+    vigneron,
+    cuvee:      document.getElementById('r-cuvee').value.trim(),
+    impression: document.getElementById('r-impression').value.trim(),
+    note:       rapideNote,
+    time:       new Date().toISOString(),
+    defauts: [], caveStatus: '',
+  }
+
+  const fiches = getFiches()
+  fiches.unshift(fiche)
+  saveFiches(fiches)
+  document.getElementById('r-vigneron').value = ''
+  document.getElementById('r-cuvee').value = ''
+  document.getElementById('r-impression').value = ''
+  rapideNote = 0
+  document.querySelectorAll('#r-stars .star').forEach(s => s.classList.remove('on'))
+  toast('Fiche rapide enregistrée')
+}
+
+// ── Reset form ───────────────────────────────────────────
+function resetForm() {
+  ['vigneron','cuvee','millesime','cepage','region','prix','contexte','robe','nez','bouche','finale','accord','notes','fenetre','qte']
+    .forEach(id => { const el = document.getElementById('f-' + id); if(el) el.value = '' })
+  document.getElementById('f-couleur').value = ''
+  currentNote = 0
+  document.querySelectorAll('#stars .star').forEach(s => s.classList.remove('on'))
+  document.querySelectorAll('.defaut-btn').forEach(b => b.classList.remove('on'))
+  document.querySelectorAll('.cs-btn').forEach(b => b.classList.remove('on'))
+  caveStatus = ''
+}
+
+// ── Bibliothèque ─────────────────────────────────────────
+let activeFilter = ''
+
+function setFilter(btn, f) {
+  activeFilter = f
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('on', b.dataset.f === f))
+  renderBiblio()
+}
+
+function renderBiblio() {
+  const q      = (document.getElementById('searchIn').value || '').toLowerCase()
+  const fiches = getFiches()
+  const el     = document.getElementById('fichesGrid')
+
+  let list = fiches
+  if (activeFilter) list = list.filter(f => f.couleur === activeFilter)
+  if (q) list = list.filter(f =>
+    [f.vigneron, f.cuvee, f.region, f.cepage, f.nez, f.bouche, f.notes, f.impression]
+    .some(v => v && v.toLowerCase().includes(q))
+  )
+
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state">Aucune fiche trouvée.</div>'
+    return
+  }
+
+  const caveColors = { garder:'#9A6840', prêt:'#3A7850', ouvrir:'#5A9A40' }
+
+  el.innerHTML = list.map(f => {
+    const stars = f.note ? '★'.repeat(f.note) + '☆'.repeat(5 - f.note) : '—'
+    const preview = f.rapide ? (f.impression || '') : (f.nez || '')
+    const defStr = (f.defauts || []).map(d => `<span class="fc-defaut">${d}</span>`).join('')
+    const caveDot = f.caveStatus ? `<div class="cave-dot" style="background:${caveColors[f.caveStatus]||'transparent'};width:8px;height:8px;border-radius:50%"></div>` : ''
+
+    return `<div class="fiche-card" onclick="openFiche(${f.id})">
+      <div class="fc-cave">${caveDot}</div>
+      <div class="fc-top">
+        <div class="fc-vigneron">${esc(f.vigneron)}</div>
+        <div class="fc-note" style="color:var(--ocre)">${f.note ? '★'.repeat(f.note) : ''}</div>
+      </div>
+      <div class="fc-cuvee">${esc(f.cuvee || '')} ${f.millesime ? f.millesime : ''}</div>
+      <div class="fc-meta">
+        ${f.couleur ? `<span class="fc-tag">${f.couleur}</span>` : ''}
+        ${f.region  ? `<span class="fc-tag">${esc(f.region)}</span>` : ''}
+        ${f.cepage  ? `<span class="fc-tag">${esc(f.cepage)}</span>` : ''}
+        ${f.prix    ? `<span class="fc-tag">${f.prix} €</span>` : ''}
+        ${f.rapide  ? `<span class="fc-tag" style="color:var(--ocre)">Rapide</span>` : ''}
+      </div>
+      ${preview ? `<div class="fc-nez">${esc(preview)}</div>` : ''}
+      ${defStr ? `<div class="fc-defauts">${defStr}</div>` : ''}
+    </div>`
+  }).join('')
+}
+
+// ── Cave ─────────────────────────────────────────────────
+function renderCave() {
+  const fiches = getFiches().filter(f => f.caveStatus && f.qte > 0)
+  const el = document.getElementById('caveGrid')
+
+  if (!fiches.length) {
+    el.innerHTML = '<div class="empty-state" style="grid-column:1/-1">Aucune bouteille en cave.<br>Ajoute un statut cave et une quantité dans tes fiches.</div>'
+    return
+  }
+
+  const caveColors = { garder:'#9A6840', prêt:'#3A7850', ouvrir:'#5A9A40' }
+
+  el.innerHTML = fiches.map(f => `
+    <div class="cave-card">
+      <div class="cc-vigneron">${esc(f.vigneron)}</div>
+      <div class="cc-cuvee">${esc(f.cuvee || '')} ${f.millesime || ''}</div>
+      <div class="cc-meta">${f.qte} bouteille${f.qte > 1 ? 's' : ''} ${f.region ? '· ' + esc(f.region) : ''}</div>
+      ${f.fenetre ? `<div class="cc-fenetre">Fenêtre : ${esc(f.fenetre)}</div>` : ''}
+      <span class="cc-status ${f.caveStatus}" style="color:${caveColors[f.caveStatus]}">${f.caveStatus}</span>
+    </div>
+  `).join('')
+}
+
+// ── Accords ──────────────────────────────────────────────
+function renderAccords() {
+  const q      = (document.getElementById('accordSearch').value || '').toLowerCase()
+  const fiches = getFiches().filter(f => f.accord && f.accord.trim())
+  const el     = document.getElementById('accordRow')
+
+  let list = q ? fiches.filter(f => f.accord.toLowerCase().includes(q)) : fiches
+
+  if (!list.length) {
+    el.innerHTML = '<div class="empty-state">Aucun accord' + (q ? ' correspondant' : ' enregistré') + '.</div>'
+    return
+  }
+
+  el.innerHTML = list.map(f => `
+    <div class="accord-item">
+      <div class="ai-vin">${esc(f.vigneron)} ${f.note ? ' · ' + '★'.repeat(f.note) : ''}</div>
+      <div class="ai-cuvee">${esc(f.cuvee || '')} ${f.millesime || ''}</div>
+      <div class="ai-accord">${esc(f.accord)}</div>
+    </div>
+  `).join('')
+}
+
+// ── Modal fiche ──────────────────────────────────────────
+function openFiche(id) {
+  const f = getFiches().find(x => x.id === id)
+  if (!f) return
+
+  const starsHtml = f.note
+    ? '<div class="modal-stars">' + '★'.repeat(f.note).split('').map(s => `<span class="modal-star">${s}</span>`).join('') + '</div>'
+    : ''
+
+  const defHtml = (f.defauts || []).length
+    ? `<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${f.defauts.map(d => `<span class="fc-defaut">${d}</span>`).join('')}</div>`
+    : ''
+
+  const section = (label, content) => content
+    ? `<div class="modal-section"><div class="modal-slabel">${label}</div><div class="modal-text">${esc(content)}</div></div>`
+    : ''
+
+  document.getElementById('modal-content').innerHTML = `
+    <div style="margin-bottom:24px">
+      <div class="modal-vigneron">${esc(f.vigneron)}</div>
+      <div class="modal-cuvee">${esc(f.cuvee || '')} ${f.millesime ? '— ' + f.millesime : ''}</div>
+      <div class="modal-meta">${[f.couleur, f.cepage, f.region, f.prix ? f.prix + ' €' : ''].filter(Boolean).join(' · ')}</div>
+      ${starsHtml}
+      ${defHtml}
+    </div>
+    ${f.rapide ? section('Impression', f.impression) : ''}
+    ${section('Robe', f.robe)}
+    ${section('Nez', f.nez)}
+    ${section('Bouche', f.bouche)}
+    ${section('Finale', f.finale)}
+    ${section('Accord', f.accord)}
+    ${section('Notes', f.notes)}
+    ${f.contexte ? `<div class="modal-section"><div class="modal-slabel">Contexte</div><div class="modal-text">${esc(f.contexte)}</div></div>` : ''}
+    ${f.fenetre || f.qte ? `<div class="modal-section"><div class="modal-slabel">Cave</div><div class="modal-text">${[f.caveStatus, f.fenetre, f.qte ? f.qte + ' bouteille(s)' : ''].filter(Boolean).join(' · ')}</div></div>` : ''}
+    <div style="margin-top:24px;display:flex;justify-content:flex-end">
+      <button class="btn btn-danger btn-sm" onclick="deleteFiche(${id})">Supprimer cette fiche</button>
+    </div>
+  `
+
+  document.getElementById('overlay').classList.add('open')
+  document.body.style.overflow = 'hidden'
+}
+
+function deleteFiche(id) {
+  if (!confirm('Supprimer cette fiche ?')) return
+  saveFiches(getFiches().filter(f => f.id !== id))
+  closeModalDirect()
+  renderBiblio()
+  toast('Fiche supprimée')
+}
+
+function closeModal(e) { if (e.target === document.getElementById('overlay')) closeModalDirect() }
+function closeModalDirect() {
+  document.getElementById('overlay').classList.remove('open')
+  document.body.style.overflow = ''
+}
+
+// ── Init ─────────────────────────────────────────────────
+initStars('stars',   'note')
+initStars('r-stars', 'rnote')
+renderBiblio()
+</script>
+</body>
+</html>

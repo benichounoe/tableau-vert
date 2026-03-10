@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Finances — Tableau Vert</title><style>
+:root {
+  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
+  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
+  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
+  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
+  --blue:#3A5A8A;--blue-lt:#4A78B0;--blue-dim:rgba(58,90,138,0.12);
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
+@media(max-width:900px){.wrap{padding:32px 24px 72px}}
+@media(max-width:600px){.wrap{padding:24px 16px 80px}}
+
+.header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:40px;animation:up .5s ease both}
+.header-left{display:flex;align-items:baseline;gap:24px}
+.back{font-family:var(--serif);font-size:.95rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.back:hover{color:var(--cream-dim)}
+.logo{font-family:var(--serif);font-size:1.9rem;font-weight:500;line-height:1}
+.logo em{font-style:italic;color:var(--green-lt);font-weight:400}
+#clock{font-family:var(--serif);font-size:1.6rem;font-weight:500}
+#date-disp{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+
+.slabel{font-family:var(--serif);font-size:.78rem;color:var(--muted);letter-spacing:.1em;margin-bottom:16px;font-weight:500;display:flex;align-items:center;gap:14px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn{padding:7px 18px;border-radius:24px;font-family:var(--sans);font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid var(--border2);background:transparent;color:var(--muted)}
+.btn:hover{color:var(--cream-dim)}
+.btn-primary{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+.btn-primary:hover{background:var(--green);color:var(--bg)}
+.btn-sm{padding:5px 14px;font-size:.75rem}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+
+/* ── Tabs ── */
+.tabs-nav{display:flex;gap:4px;margin-bottom:32px;border-bottom:1px solid var(--border)}
+.tab{padding:10px 22px 12px;border:1px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);font-family:var(--serif);font-size:.95rem;font-weight:500;cursor:pointer;transition:all .2s;position:relative;bottom:-1px}
+.tab:hover{color:var(--cream-dim)}
+.tab.active{background:var(--surface);border-color:var(--border2);border-top:2px solid var(--green-lt);color:var(--cream);z-index:2}
+.tab-panel{display:none;animation:up .3s ease both}
+.tab-panel.active{display:block}
+
+/* ── Tableau de bord ── */
+.dashboard-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:36px}
+@media(max-width:900px){.dashboard-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:500px){.dashboard-grid{grid-template-columns:1fr 1fr}}
+
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 22px}
+.kpi-label{font-size:.75rem;color:var(--muted);font-weight:500;margin-bottom:8px;letter-spacing:.04em}
+.kpi-val{font-family:var(--serif);font-size:1.8rem;font-weight:600;line-height:1}
+.kpi-sub{font-size:.72rem;color:var(--muted);margin-top:6px}
+.kpi-pos{color:var(--green-lt)}
+.kpi-neg{color:var(--red)}
+.kpi-neu{color:var(--ocre)}
+
+/* Graph bar mensuel */
+.chart-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:32px}
+.chart-wrap{display:flex;align-items:flex-end;gap:6px;height:140px;margin-top:16px;overflow-x:auto;padding-bottom:8px}
+.chart-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex-shrink:0;width:48px}
+.chart-bars{display:flex;gap:2px;align-items:flex-end;height:120px}
+.bar{width:18px;border-radius:3px 3px 0 0;transition:height .5s ease;cursor:default;min-height:2px}
+.bar-rev{background:var(--green-lt);opacity:.85}
+.bar-dep{background:var(--red);opacity:.7}
+.chart-label{font-size:.62rem;color:var(--muted);text-align:center;font-weight:500}
+.chart-legend{display:flex;gap:16px;margin-top:12px}
+.leg{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--muted)}
+.leg-dot{width:10px;height:10px;border-radius:2px}
+
+/* ── Transactions ── */
+.tx-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.tx-filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.filter-btn.on{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+.filter-btn.on.dep{background:var(--red-dim);border-color:var(--red);color:#A04040}
+
+.month-select{display:flex;align-items:center;gap:10px}
+.month-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px 8px;transition:color .2s;font-family:var(--sans)}
+.month-btn:hover{color:var(--cream)}
+.month-label{font-family:var(--serif);font-size:.95rem;font-weight:500;min-width:140px;text-align:center}
+
+.tx-list{display:flex;flex-direction:column;gap:8px}
+.tx-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 18px;display:flex;align-items:center;gap:14px;transition:background .2s}
+.tx-item:hover{background:var(--surface2)}
+.tx-item:hover .del-btn{opacity:1}
+.tx-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tx-main{flex:1}
+.tx-label{font-size:.9rem;color:var(--cream);font-weight:400}
+.tx-meta{font-size:.72rem;color:var(--muted);margin-top:2px}
+.tx-amount{font-family:var(--serif);font-size:1.05rem;font-weight:600;min-width:80px;text-align:right}
+.tx-amount.rev{color:var(--green-lt)}
+.tx-amount.dep{color:var(--red)}
+.del-btn{background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 7px;border-radius:4px;font-family:var(--sans)}
+.del-btn:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+.tx-empty{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--muted);text-align:center;padding:32px 0}
+
+/* Catégories */
+.cats-legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.cat-chip{padding:4px 12px;border-radius:20px;border:1px solid var(--border2);font-size:.75rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s;background:transparent;color:var(--muted)}
+.cat-chip.on{background:var(--surface2);border-color:var(--border2);color:var(--cream-dim)}
+
+/* ── Objectifs ── */
+.obj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-bottom:32px}
+.obj-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px;position:relative;transition:all .2s}
+.obj-card:hover{border-color:var(--border2);background:var(--surface2)}
+.obj-card:hover .del-btn{opacity:1}
+.obj-label{font-family:var(--serif);font-size:1rem;font-weight:500;color:var(--cream);margin-bottom:4px}
+.obj-desc{font-size:.78rem;color:var(--muted);margin-bottom:12px;font-style:italic}
+.obj-amounts{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
+.obj-current{font-family:var(--serif);font-size:1.2rem;font-weight:600}
+.obj-target{font-size:.8rem;color:var(--muted)}
+.obj-bar-track{height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;margin-bottom:6px}
+.obj-bar-fill{height:100%;border-radius:2px;transition:width .6s ease}
+.obj-pct{font-size:.72rem;color:var(--muted)}
+.obj-date{font-size:.68rem;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* ── Formulaire rapide ── */
+.quick-form{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin-bottom:32px}
+.form-row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:12px;align-items:end}
+@media(max-width:700px){.form-row{grid-template-columns:1fr 1fr;row-gap:10px}}
+.field{display:flex;flex-direction:column;gap:6px}
+.flabel{font-family:var(--serif);font-size:.75rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
+input.fi,select.fi{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s;width:100%}
+input.fi:focus,select.fi:focus{border-color:var(--border2)}
+input.fi::placeholder{color:var(--muted)}
+select.fi option{background:var(--bg2)}
+
+.type-toggle{display:flex;border-radius:24px;overflow:hidden;border:1px solid var(--border2)}
+.type-btn{flex:1;padding:9px 16px;background:transparent;border:none;color:var(--muted);font-size:.8rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.type-btn.rev.on{background:var(--green-dim);color:var(--green-lt)}
+.type-btn.dep.on{background:var(--red-dim);color:#A04040}
+
+/* ── Modal objectif ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;backdrop-filter:blur(4px)}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);width:100%;max-width:520px;padding:32px;position:relative;animation:up .3s ease both}
+.modal-close{position:absolute;top:18px;right:18px;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;transition:color .2s;padding:4px 8px}
+.modal-close:hover{color:var(--cream)}
+.mfield{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+input.mfi,select.mfi,textarea.mfi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s;width:100%}
+input.mfi:focus,select.mfi:focus,textarea.mfi:focus{border-color:var(--border2)}
+input.mfi::placeholder,textarea.mfi::placeholder{color:var(--muted)}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface2);border:1px solid var(--green);color:var(--green-lt);padding:10px 22px;border-radius:28px;font-size:.82rem;transition:transform .28s ease;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Finances <em>personnelles</em></div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="tabs-nav">
+    <button class="tab active" data-tab="dashboard" onclick="switchTab('dashboard',this)">Tableau de bord</button>
+    <button class="tab" data-tab="transactions"     onclick="switchTab('transactions',this)">Transactions</button>
+    <button class="tab" data-tab="objectifs"        onclick="switchTab('objectifs',this)">Objectifs</button>
+  </div>
+
+  <!-- ── DASHBOARD ── -->
+  <div class="tab-panel active" id="tab-dashboard">
+
+    <div class="dashboard-grid" id="kpiGrid"></div>
+
+    <div class="chart-section">
+      <div class="slabel" style="margin-bottom:0">6 derniers mois</div>
+      <div class="chart-wrap" id="chartWrap"></div>
+      <div class="chart-legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--green-lt)"></div>Revenus</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--red)"></div>Dépenses</div>
+      </div>
+    </div>
+
+    <!-- Saisie rapide sur dashboard -->
+    <div class="slabel">Nouvelle transaction</div>
+    <div class="quick-form">
+      <div class="type-toggle" style="margin-bottom:18px;max-width:240px">
+        <button class="type-btn rev on" id="typeRev" onclick="setType('rev')">Revenu</button>
+        <button class="type-btn dep"    id="typeDep" onclick="setType('dep')">Dépense</button>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <div class="flabel">Libellé</div>
+          <input class="fi" id="tx-label" placeholder="ex. Prestation conseil vin">
+        </div>
+        <div class="field">
+          <div class="flabel">Montant (€)</div>
+          <input class="fi" id="tx-amount" type="number" step="0.01" placeholder="0.00">
+        </div>
+        <div class="field">
+          <div class="flabel">Catégorie</div>
+          <select class="fi" id="tx-cat">
+            <optgroup label="Revenus">
+              <option value="conseil">Conseil / Formation</option>
+              <option value="vente">Vente directe</option>
+              <option value="edition">Édition / Droits</option>
+              <option value="autre-rev">Autre revenu</option>
+            </optgroup>
+            <optgroup label="Dépenses">
+              <option value="loyer">Loyer / Logement</option>
+              <option value="courses">Courses / Alimentation</option>
+              <option value="transport">Transport</option>
+              <option value="resto">Restaurant / Sorties</option>
+              <option value="vin">Vins achetés</option>
+              <option value="materiel">Matériel / Équipement</option>
+              <option value="abonnements">Abonnements</option>
+              <option value="sante">Santé</option>
+              <option value="voyage">Voyage</option>
+              <option value="autre-dep">Autre dépense</option>
+            </optgroup>
+          </select>
+        </div>
+        <div class="field">
+          <div class="flabel">Date</div>
+          <input class="fi" id="tx-date" type="date">
+        </div>
+        <div style="display:flex;align-items:flex-end">
+          <button class="btn btn-primary" onclick="saveTx()">Ajouter</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── TRANSACTIONS ── -->
+  <div class="tab-panel" id="tab-transactions">
+
+    <div class="tx-header">
+      <div class="month-select">
+        <button class="month-btn" onclick="changeMonth(-1)">←</button>
+        <div class="month-label" id="monthLabel">—</div>
+        <button class="month-btn" onclick="changeMonth(1)">→</button>
+      </div>
+      <div class="tx-filters">
+        <button class="filter-btn on" data-f="all" onclick="setFilter(this,'all')">Tous</button>
+        <button class="filter-btn" data-f="rev" onclick="setFilter(this,'rev')">Revenus</button>
+        <button class="filter-btn dep" data-f="dep" onclick="setFilter(this,'dep')">Dépenses</button>
+      </div>
+    </div>
+
+    <div class="tx-list" id="txList"></div>
+
+  </div>
+
+  <!-- ── OBJECTIFS ── -->
+  <div class="tab-panel" id="tab-objectifs">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <button class="btn btn-primary" onclick="openNewObj()">Nouvel objectif</button>
+    </div>
+    <div class="obj-grid" id="objGrid"></div>
+    <div class="slabel" style="margin-top:8px">Notes financières</div>
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px">
+      <textarea style="width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;color:var(--cream-dim);font-family:var(--serif);font-size:.95rem;font-style:italic;resize:vertical;outline:none;line-height:1.7;min-height:120px;transition:border-color .2s" placeholder="Notes pour le banquier, reminders, stratégie…" id="finNotes" oninput="saveFinNotes()"></textarea>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal objectif -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Storage ────────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_fi_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_fi_' + k, JSON.stringify(v))
+}
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+function getTx()  { return S.get('tx')   || [] }
+function saveTxs(a) { S.set('tx', a) }
+function getObjs() { return S.get('objs') || [] }
+function saveObjs(a){ S.set('objs', a) }
+
+// ── Clock ──────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg; el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── State ──────────────────────────────────────────────────
+let txType    = 'rev'
+let txFilter  = 'all'
+let viewMonth = new Date()
+viewMonth.setDate(1)
+
+// ── Tabs ───────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById('tab-' + id).classList.add('active')
+  if (id === 'transactions') { renderMonth(); renderTxList() }
+  if (id === 'objectifs')    { renderObjs(); loadFinNotes() }
+}
+
+// ── Type toggle ────────────────────────────────────────────
+function setType(t) {
+  txType = t
+  document.getElementById('typeRev').classList.toggle('on', t === 'rev')
+  document.getElementById('typeDep').classList.toggle('on', t === 'dep')
+}
+
+// ── Helpers ────────────────────────────────────────────────
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre']
+const MONTHS_SHORT = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc']
+
+const fmt = n => new Intl.NumberFormat('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:0}).format(n)
+const fmtDate = iso => { const d = new Date(iso); return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}) }
+
+function monthKey(d) { return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') }
+function isSameMonth(iso, d) {
+  const t = new Date(iso)
+  return t.getFullYear() === d.getFullYear() && t.getMonth() === d.getMonth()
+}
+
+// ── Save transaction ───────────────────────────────────────
+function saveTx() {
+  const label  = document.getElementById('tx-label').value.trim()
+  const amount = parseFloat(document.getElementById('tx-amount').value)
+  if (!label || !amount) { toast('Libellé et montant requis'); return }
+
+  const cat    = document.getElementById('tx-cat').value
+  const date   = document.getElementById('tx-date').value || new Date().toISOString().slice(0,10)
+
+  const txs = getTx()
+  txs.unshift({ id: Date.now(), type: txType, label, amount, cat, date, time: new Date().toISOString() })
+  saveTxs(txs)
+
+  document.getElementById('tx-label').value  = ''
+  document.getElementById('tx-amount').value = ''
+  renderDashboard()
+  toast('Transaction ajoutée')
+}
+
+function delTx(id) {
+  saveTxs(getTx().filter(t => t.id !== id))
+  renderDashboard()
+  renderTxList()
+}
+
+// ── Dashboard ──────────────────────────────────────────────
+function renderDashboard() {
+  const txs  = getTx()
+  const now  = new Date()
+  const thisM = txs.filter(t => isSameMonth(t.date, now))
+  const lastM = txs.filter(t => { const d = new Date(now); d.setMonth(d.getMonth()-1); return isSameMonth(t.date, d) })
+
+  const sum = (arr, type) => arr.filter(t => t.type === type).reduce((a,t) => a + t.amount, 0)
+
+  const revM  = sum(thisM, 'rev')
+  const depM  = sum(thisM, 'dep')
+  const soldeM = revM - depM
+  const revL  = sum(lastM, 'rev')
+  const depL  = sum(lastM, 'dep')
+  const revTotal = sum(txs, 'rev')
+  const depTotal = sum(txs, 'dep')
+
+  const trend = (cur, prev) => {
+    if (!prev) return ''
+    const d = Math.round(((cur - prev) / prev) * 100)
+    return d >= 0 ? `+${d} % vs mois dernier` : `${d} % vs mois dernier`
+  }
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi">
+      <div class="kpi-label">Revenus du mois</div>
+      <div class="kpi-val kpi-pos">${fmt(revM)} €</div>
+      <div class="kpi-sub">${trend(revM, revL)}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Dépenses du mois</div>
+      <div class="kpi-val kpi-neg">${fmt(depM)} €</div>
+      <div class="kpi-sub">${trend(depM, depL)}</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Solde du mois</div>
+      <div class="kpi-val ${soldeM >= 0 ? 'kpi-pos' : 'kpi-neg'}">${soldeM >= 0 ? '+' : ''}${fmt(soldeM)} €</div>
+      <div class="kpi-sub">&nbsp;</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Solde global</div>
+      <div class="kpi-val ${revTotal-depTotal >= 0 ? 'kpi-pos' : 'kpi-neg'}">${revTotal-depTotal >= 0?'+':''}${fmt(revTotal-depTotal)} €</div>
+      <div class="kpi-sub">Depuis le début</div>
+    </div>
+  `
+
+  renderChart()
+}
+
+function renderChart() {
+  const txs = getTx()
+  const now = new Date()
+  const months = []
+  for (let i = 5; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    months.push(d)
+  }
+
+  const maxVal = Math.max(...months.flatMap(d => {
+    const m = txs.filter(t => isSameMonth(t.date, d))
+    return [
+      m.filter(t=>t.type==='rev').reduce((a,t)=>a+t.amount,0),
+      m.filter(t=>t.type==='dep').reduce((a,t)=>a+t.amount,0)
+    ]
+  }), 1)
+
+  document.getElementById('chartWrap').innerHTML = months.map(d => {
+    const m   = txs.filter(t => isSameMonth(t.date, d))
+    const rev = m.filter(t=>t.type==='rev').reduce((a,t)=>a+t.amount,0)
+    const dep = m.filter(t=>t.type==='dep').reduce((a,t)=>a+t.amount,0)
+    const rh  = Math.round((rev / maxVal) * 110)
+    const dh  = Math.round((dep / maxVal) * 110)
+    return `<div class="chart-col">
+      <div class="chart-bars">
+        <div class="bar bar-rev" style="height:${rh}px" title="Revenus: ${fmt(rev)} €"></div>
+        <div class="bar bar-dep" style="height:${dh}px" title="Dépenses: ${fmt(dep)} €"></div>
+      </div>
+      <div class="chart-label">${MONTHS_SHORT[d.getMonth()]}</div>
+    </div>`
+  }).join('')
+}
+
+// ── Transactions list ──────────────────────────────────────
+function changeMonth(dir) {
+  viewMonth.setMonth(viewMonth.getMonth() + dir)
+  renderMonth()
+  renderTxList()
+}
+
+function renderMonth() {
+  document.getElementById('monthLabel').textContent =
+    MONTHS[viewMonth.getMonth()] + ' ' + viewMonth.getFullYear()
+}
+
+function setFilter(btn, f) {
+  txFilter = f
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('on', b.dataset.f === f))
+  renderTxList()
+}
+
+const CAT_LABELS = {
+  conseil:'Conseil / Formation', vente:'Vente directe', edition:'Édition / Droits',
+  'autre-rev':'Autre revenu', loyer:'Loyer', courses:'Courses', transport:'Transport',
+  resto:'Restaurant', vin:'Vins', materiel:'Matériel', abonnements:'Abonnements',
+  sante:'Santé', voyage:'Voyage', 'autre-dep':'Autre'
+}
+
+function renderTxList() {
+  let txs = getTx().filter(t => isSameMonth(t.date, viewMonth))
+  if (txFilter === 'rev') txs = txs.filter(t => t.type === 'rev')
+  if (txFilter === 'dep') txs = txs.filter(t => t.type === 'dep')
+  txs.sort((a,b) => new Date(b.date) - new Date(a.date))
+
+  const el = document.getElementById('txList')
+  if (!txs.length) {
+    el.innerHTML = '<div class="tx-empty">Aucune transaction ce mois-ci.</div>'
+    return
+  }
+
+  el.innerHTML = txs.map(t => `
+    <div class="tx-item">
+      <div class="tx-dot" style="background:${t.type==='rev'?'var(--green-lt)':'var(--red)'}"></div>
+      <div class="tx-main">
+        <div class="tx-label">${esc(t.label)}</div>
+        <div class="tx-meta">${fmtDate(t.date)} · ${CAT_LABELS[t.cat]||t.cat}</div>
+      </div>
+      <div class="tx-amount ${t.type}">${t.type==='rev'?'+':'-'}${fmt(t.amount)} €</div>
+      <button class="del-btn" onclick="delTx(${t.id})">×</button>
+    </div>
+  `).join('')
+}
+
+// ── Objectifs ──────────────────────────────────────────────
+function renderObjs() {
+  const objs = getObjs()
+  const el   = document.getElementById('objGrid')
+  if (!objs.length) {
+    el.innerHTML = '<div style="font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--muted);text-align:center;padding:32px 0;grid-column:1/-1">Aucun objectif défini.</div>'
+    return
+  }
+
+  const objColors = ['var(--green-lt)','var(--ocre)','var(--blue-lt)','#7A5AA0','#88C898']
+
+  el.innerHTML = objs.map((o, i) => {
+    const pct = Math.min(100, Math.round((o.current / o.target) * 100))
+    const color = objColors[i % objColors.length]
+    return `<div class="obj-card">
+      <button class="del-btn" style="opacity:0;position:absolute;top:10px;right:10px" onmouseenter="this.style.opacity=1" onmouseleave="this.style.opacity=0" onclick="delObj(${o.id})">×</button>
+      <div class="obj-label">${esc(o.label)}</div>
+      ${o.desc ? `<div class="obj-desc">${esc(o.desc)}</div>` : ''}
+      <div class="obj-amounts">
+        <span class="obj-current" style="color:${color}">${fmt(o.current)} €</span>
+        <span class="obj-target">sur ${fmt(o.target)} €</span>
+      </div>
+      <div class="obj-bar-track">
+        <div class="obj-bar-fill" style="width:${pct}%;background:${color}"></div>
+      </div>
+      <div class="obj-pct">${pct} %</div>
+      ${o.deadline ? `<div class="obj-date">Échéance : ${o.deadline}</div>` : ''}
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:6px 10px;color:var(--cream);font-family:var(--sans);font-size:.8rem;outline:none" 
+          type="number" placeholder="Mettre à jour…" id="upd-${o.id}">
+        <button class="btn btn-sm btn-primary" onclick="updateObj(${o.id})">Ok</button>
+      </div>
+    </div>`
+  }).join('')
+}
+
+function openNewObj() {
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;margin-bottom:22px">Nouvel objectif</div>
+    <div class="mfield"><div class="flabel">Intitulé</div><input class="mfi" id="o-label" placeholder="ex. Épargne de précaution"></div>
+    <div class="mfield"><div class="flabel">Description</div><input class="mfi" id="o-desc" placeholder="Courte description…"></div>
+    <div class="mfield"><div class="flabel">Objectif (€)</div><input class="mfi" id="o-target" type="number" placeholder="5000"></div>
+    <div class="mfield"><div class="flabel">Montant actuel (€)</div><input class="mfi" id="o-current" type="number" placeholder="0"></div>
+    <div class="mfield"><div class="flabel">Échéance</div><input class="mfi" id="o-deadline" placeholder="ex. Juin 2026"></div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+      <button class="btn" onclick="closeModalDirect()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveObj()">Créer</button>
+    </div>
+  `
+  openOverlay()
+}
+
+function saveObj() {
+  const label  = document.getElementById('o-label').value.trim()
+  const target = parseFloat(document.getElementById('o-target').value)
+  if (!label || !target) { toast('Intitulé et objectif requis'); return }
+
+  const objs = getObjs()
+  objs.push({
+    id:       Date.now(),
+    label,
+    desc:     document.getElementById('o-desc').value.trim(),
+    target,
+    current:  parseFloat(document.getElementById('o-current').value) || 0,
+    deadline: document.getElementById('o-deadline').value.trim(),
+  })
+  saveObjs(objs)
+  closeModalDirect()
+  renderObjs()
+  toast('Objectif créé')
+}
+
+function updateObj(id) {
+  const val = parseFloat(document.getElementById('upd-' + id).value)
+  if (isNaN(val)) return
+  const objs = getObjs()
+  const idx  = objs.findIndex(o => o.id === id)
+  if (idx >= 0) { objs[idx].current = val; saveObjs(objs) }
+  renderObjs()
+  toast('Objectif mis à jour')
+}
+
+function delObj(id) {
+  saveObjs(getObjs().filter(o => o.id !== id))
+  renderObjs()
+}
+
+// ── Notes financières ──────────────────────────────────────
+function loadFinNotes() {
+  const el = document.getElementById('finNotes')
+  if (el) el.value = S.get('finnotes') || ''
+}
+function saveFinNotes() { S.set('finnotes', document.getElementById('finNotes').value) }
+
+// ── Modal ──────────────────────────────────────────────────
+function openOverlay() { document.getElementById('overlay').classList.add('open'); document.body.style.overflow='hidden' }
+function closeModal(e) { if(e.target===document.getElementById('overlay')) closeModalDirect() }
+function closeModalDirect() { document.getElementById('overlay').classList.remove('open'); document.body.style.overflow='' }
+
+// ── Date par défaut ────────────────────────────────────────
+document.getElementById('tx-date').value = new Date().toISOString().slice(0,10)
+
+// ── Init ───────────────────────────────────────────────────
+renderDashboard()
+renderMonth()
+</script>
+</body>
+</html>

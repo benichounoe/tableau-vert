@@ -1,0 +1,147 @@
+/* ═══════════════════════════════════════════
+   TABLEAU VERT — Thème partagé
+   Chargé par toutes les pages
+═══════════════════════════════════════════ */
+
+:root {
+  --bg:        #EAF1E6;
+  --bg2:       #DDE8D8;
+  --surface:   rgba(255,255,255,0.52);
+  --surface2:  rgba(255,255,255,0.70);
+  --border:    rgba(80,110,78,0.20);
+  --border2:   rgba(80,110,78,0.35);
+  --green:     #2E6040;
+  --green-lt:  #3A7850;
+  --green-dim: rgba(46,96,64,0.10);
+  --cream:     #1A2E18;
+  --cream-dim: #3A5A38;
+  --muted:     #5A7858;
+  --red:       #A03030;
+  --red-dim:   rgba(160,48,48,0.10);
+  --ocre:      #7A5030;
+  --ocre-dim:  rgba(122,80,48,0.10);
+  --accent:    #2E6040;
+  --bois:      #7A5030;
+  --bois-lt:   #B07840;
+  --serif:     Georgia, 'Times New Roman', serif;
+  --sans:      system-ui, -apple-system, 'Segoe UI', Helvetica, sans-serif;
+  --r:         14px;
+}
+
+html, body {
+  background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--cream) !important;
+}
+
+/* Surfaces opaques → glass */
+.wrap, .sidebar        { background: transparent !important; }
+.carnet-panel          { background: rgba(255,255,255,0.55) !important; border-color: rgba(255,255,255,0.72) !important; }
+.modal                 { background: rgba(248,252,246,0.96) !important; border-color: rgba(255,255,255,0.80) !important; }
+.overlay               { background: rgba(10,30,10,0.22) !important; backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); }
+.carnet-stats          { background: rgba(255,255,255,0.45) !important; border-color: rgba(255,255,255,0.65) !important; }
+.book-page             { background: rgba(255,255,255,0.60) !important; border-color: rgba(255,255,255,0.78) !important; }
+.book-date             { border-bottom-color: rgba(80,110,78,0.15) !important; }
+
+/* Cards */
+.item-card, .fiche-card, .cave-card, .entry-item, .sr-item,
+.contact-item, .kpi-card, .vol-card, .nitem, .recette-card,
+.accord-card, .frise-item, .quick-form, .tx-item,
+.obj-card, .idea-card, .ent-item, .lieu-item, .carnet-panel {
+  background: rgba(255,255,255,0.45) !important;
+  border-color: rgba(255,255,255,0.68) !important;
+  box-shadow: 0 2px 12px rgba(30,60,30,0.08) !important;
+}
+.item-card:hover, .fiche-card:hover, .nitem:hover, .entry-item:hover,
+.sr-item:hover, .contact-item:hover, .vol-card:hover, .recette-card:hover,
+.idea-card:hover {
+  background: rgba(255,255,255,0.68) !important;
+  box-shadow: 0 6px 22px rgba(30,60,30,0.13) !important;
+}
+
+/* Tabs */
+.tabs-nav, .carnets-nav    { border-bottom-color: rgba(80,110,78,0.18) !important; }
+.tab:not(.active), .ctab:not(.active) { background: rgba(0,0,0,0.04) !important; color: var(--muted) !important; }
+.tab.active, .ctab.active  { background: rgba(255,255,255,0.62) !important; border-color: rgba(255,255,255,0.72) !important; border-top: 2px solid var(--accent) !important; color: var(--accent) !important; backdrop-filter: blur(12px); }
+
+/* Buttons */
+.btn                       { background: rgba(255,255,255,0.45) !important; border-color: rgba(80,110,78,0.28) !important; color: var(--muted) !important; }
+.btn:hover                 { border-color: var(--accent) !important; color: var(--accent) !important; background: rgba(255,255,255,0.65) !important; }
+.btn-primary               { background: var(--accent) !important; border-color: var(--accent) !important; color: white !important; }
+.btn-primary:hover         { background: #244f33 !important; }
+.btn-danger                { border-color: rgba(160,48,48,0.4) !important; color: #A03030 !important; background: rgba(255,255,255,0.4) !important; }
+.btn-danger:hover          { background: rgba(160,48,48,0.08) !important; }
+.btn-mic                   { background: rgba(255,255,255,0.45) !important; border-color: rgba(80,110,78,0.28) !important; color: var(--muted) !important; }
+.btn-mic.on                { border-color: rgba(160,48,48,0.5) !important; color: #A03030 !important; }
+
+/* Mode buttons */
+.mode-btn                  { background: rgba(255,255,255,0.40) !important; border-color: rgba(80,110,78,0.25) !important; color: var(--muted) !important; }
+.mode-btn.active           { background: rgba(46,96,64,0.10) !important; border-color: rgba(46,96,64,0.38) !important; color: var(--accent) !important; }
+
+/* Status filters */
+.sf-btn, .filter-btn       { background: rgba(255,255,255,0.40) !important; border-color: rgba(80,110,78,0.22) !important; color: var(--muted) !important; }
+.sf-btn.on, .filter-btn.on { background: var(--accent) !important; color: white !important; border-color: var(--accent) !important; }
+.filter-btn.dep.on         { background: rgba(160,48,48,0.8) !important; border-color: rgba(160,48,48,0.8) !important; }
+
+/* Inputs */
+input, textarea, select    { background: rgba(255,255,255,0.52) !important; border-color: rgba(80,110,78,0.28) !important; color: var(--cream) !important; }
+input:focus, textarea:focus, select:focus { border-color: rgba(46,96,64,0.55) !important; outline: none !important; }
+input::placeholder, textarea::placeholder { color: var(--muted) !important; }
+select option              { background: #E8F0E4 !important; color: var(--cream) !important; }
+
+/* Header */
+.header                    { border-bottom-color: rgba(80,110,78,0.18) !important; }
+.back:hover                { color: var(--accent) !important; }
+.logo em                   { color: var(--accent) !important; }
+
+/* Delete / close */
+.del-btn, .del-mini, .btn-clear, .modal-close { color: var(--muted) !important; background: none !important; border: none !important; }
+.del-btn:hover, .del-mini:hover, .btn-clear:hover { color: #A03030 !important; background: rgba(160,48,48,0.08) !important; }
+
+/* Toast */
+.toast  { background: rgba(255,255,255,0.88) !important; border-color: rgba(255,255,255,0.95) !important; color: var(--cream) !important; backdrop-filter: blur(16px); }
+
+/* Stars */
+.star    { color: rgba(80,110,78,0.25) !important; }
+.star.on { color: var(--bois) !important; }
+
+/* Progress */
+.prog-track, .gbar-track, .obj-bar-bg { background: rgba(80,110,78,0.15) !important; }
+.prog-fill, .gbar-fill, .obj-bar-fill { background: linear-gradient(90deg, var(--accent), var(--bois-lt)) !important; }
+
+/* Vol states */
+.vd.done { background: rgba(46,96,64,0.16) !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+.vd.wip  { background: rgba(122,80,48,0.12) !important; border-color: var(--bois) !important; color: var(--bois) !important; }
+
+/* Finances */
+.chart-bar-rev             { background: linear-gradient(to top, rgba(46,96,64,0.45), rgba(46,96,64,0.78)) !important; }
+.chart-bar-dep             { background: linear-gradient(to top, rgba(160,48,48,0.35), rgba(160,48,48,0.65)) !important; }
+.type-btn.rev.on           { background: rgba(46,96,64,0.12) !important; color: var(--accent) !important; }
+.type-btn.dep.on           { background: rgba(160,48,48,0.10) !important; color: #A03030 !important; }
+.kpi-val                   { color: var(--accent) !important; }
+.kpi-val.neg               { color: #A03030 !important; }
+.month-btn                 { background: rgba(255,255,255,0.45) !important; border-color: rgba(80,110,78,0.25) !important; color: var(--muted) !important; }
+.month-btn:hover           { border-color: var(--accent) !important; color: var(--accent) !important; }
+.tx-amount.rev             { color: var(--accent) !important; }
+.tx-amount.dep             { color: #A03030 !important; }
+
+/* Sidebar (Projets) */
+.sidebar                            { background: rgba(255,255,255,0.38) !important; border-color: rgba(80,110,78,0.12) !important; }
+.ent-btn                            { background: transparent !important; color: var(--muted) !important; border-color: transparent !important; }
+.ent-btn:hover, .ent-btn.active     { background: rgba(46,96,64,0.10) !important; border-color: rgba(46,96,64,0.25) !important; color: var(--accent) !important; }
+
+/* Contacts */
+.contact-initials   { background: linear-gradient(135deg, var(--accent), var(--bois)) !important; color: white !important; }
+.tag-chip, .fc-tag  { background: rgba(46,96,64,0.08) !important; color: var(--accent) !important; border-color: rgba(46,96,64,0.20) !important; }
+
+/* Guide TOC */
+.toc-link        { color: var(--muted) !important; border-left-color: transparent !important; }
+.toc-link:hover  { color: var(--accent) !important; background: rgba(46,96,64,0.06) !important; }
+.toc-link.active { color: var(--accent) !important; border-left-color: var(--accent) !important; background: rgba(46,96,64,0.08) !important; }
+
+/* Scrollbar */
+::-webkit-scrollbar       { width: 4px; height: 4px; }
+::-webkit-scrollbar-thumb { background: rgba(80,110,78,0.22); border-radius: 2px; }
+
+/* Slabel divider */
+.slabel::after { background: rgba(80,110,78,0.18) !important; }

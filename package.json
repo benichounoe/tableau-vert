@@ -1,0 +1,12 @@
+{
+  "name": "tableau-vert",
+  "version": "1.0.0",
+  "description": "Tableau Vert — Hub de travail",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^28.0.0"
+  }
+}

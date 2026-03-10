@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Curation — Tableau Vert</title><style>
+:root {
+  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
+  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
+  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
+  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
+@media(max-width:900px){.wrap{padding:32px 24px 72px}}
+@media(max-width:600px){.wrap{padding:24px 16px 80px}}
+
+.header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:40px;animation:up .5s ease both}
+.header-left{display:flex;align-items:baseline;gap:24px}
+.back{font-family:var(--serif);font-size:.95rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.back:hover{color:var(--cream-dim)}
+.logo{font-family:var(--serif);font-size:1.9rem;font-weight:500;line-height:1}
+.logo em{font-style:italic;color:var(--green-lt);font-weight:400}
+#clock{font-family:var(--serif);font-size:1.6rem;font-weight:500}
+#date-disp{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+
+.slabel{font-family:var(--serif);font-size:.78rem;color:var(--muted);letter-spacing:.1em;margin-bottom:16px;font-weight:500;display:flex;align-items:center;gap:14px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+.btn{padding:7px 18px;border-radius:24px;font-family:var(--sans);font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid var(--border2);background:transparent;color:var(--muted)}
+.btn:hover{color:var(--cream-dim)}
+.btn-primary{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+.btn-primary:hover{background:var(--green);color:var(--bg)}
+.btn-sm{padding:5px 14px;font-size:.75rem}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+
+/* ── Tabs ── */
+.tabs-nav{display:flex;gap:4px;margin-bottom:32px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tab{padding:10px 22px 12px;border:1px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);font-family:var(--serif);font-size:.95rem;font-weight:500;cursor:pointer;transition:all .2s;position:relative;bottom:-1px}
+.tab:hover{color:var(--cream-dim)}
+.tab.active{background:var(--surface);border-color:var(--border2);border-top:2px solid var(--green-lt);color:var(--cream);z-index:2}
+.tab-panel{display:none;animation:up .3s ease both}
+.tab-panel.active{display:block}
+
+/* ── Grille items ── */
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.search-in{background:var(--surface);border:1px solid var(--border);border-radius:28px;padding:9px 18px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s;width:240px}
+.search-in:focus{border-color:var(--border2)}
+.search-in::placeholder{color:var(--muted)}
+.status-filters{display:flex;gap:8px;flex-wrap:wrap}
+.sf-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.sf-btn.on{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+
+.item-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;cursor:pointer;transition:all .22s;position:relative}
+.item-card:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.item-card:hover .del-mini{opacity:1}
+
+.ic-status-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r) var(--r) 0 0}
+.ic-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px;padding-top:4px}
+.ic-title{font-family:var(--serif);font-size:1rem;font-weight:500;color:var(--cream);line-height:1.3;flex:1}
+.ic-note{font-family:var(--serif);font-size:.88rem;color:var(--ocre);flex-shrink:0}
+.ic-meta{font-size:.75rem;color:var(--muted);margin-bottom:8px}
+.ic-comment{font-size:.82rem;color:var(--cream-dim);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ic-status{display:inline-block;font-size:.65rem;font-weight:500;padding:3px 9px;border-radius:10px;border:1px solid;margin-top:8px}
+
+.del-mini{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 5px;border-radius:4px;z-index:2}
+.del-mini:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+
+.empty-state{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--muted);text-align:center;padding:48px 0;grid-column:1/-1}
+
+/* Status colors */
+.s-alire    {--sc:#4A6848;--sb:rgba(122,80,48,0.10)}
+.s-encours  {--sc:#7A5030;--sb:rgba(122,80,48,0.12)}
+.s-lu       {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
+.s-avoir    {--sc:#4A6848;--sb:rgba(122,80,48,0.10)}
+.s-enattente{--sc:#7A5030;--sb:rgba(122,80,48,0.12)}
+.s-vu       {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
+.s-aécouter {--sc:#4A6848;--sb:rgba(122,80,48,0.10)}
+.s-enécoute {--sc:#7A5030;--sb:rgba(122,80,48,0.12)}
+.s-écouté   {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
+.s-avisiter {--sc:#4A78B0;--sb:rgba(58,90,138,0.12)}
+.s-visité   {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
+
+/* Stars */
+.stars{display:flex;gap:6px}
+.star{font-size:1.3rem;cursor:pointer;color:var(--border2);transition:color .15s;line-height:1;font-family:serif}
+.star.on{color:var(--ocre)}
+
+/* ── Modal ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;backdrop-filter:blur(4px)}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);width:100%;max-width:600px;padding:36px;position:relative;animation:up .3s ease both}
+@media(max-width:600px){.modal{padding:22px 16px}}
+.modal-close{position:absolute;top:20px;right:20px;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;transition:color .2s;padding:4px 8px}
+.modal-close:hover{color:var(--cream)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.flabel{font-family:var(--serif);font-size:.75rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
+input.fi,textarea.fi,select.fi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s;width:100%}
+input.fi:focus,textarea.fi:focus,select.fi:focus{border-color:var(--border2)}
+input.fi::placeholder,textarea.fi::placeholder{color:var(--muted)}
+select.fi option{background:var(--bg2)}
+textarea.fi{resize:vertical;line-height:1.6}
+
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface2);border:1px solid var(--green);color:var(--green-lt);padding:10px 22px;border-radius:28px;font-size:.82rem;transition:transform .28s ease;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Curation <em>& Références</em></div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="tabs-nav">
+    <button class="tab active" data-tab="films"    onclick="switchTab('films',this)">Films</button>
+    <button class="tab"        data-tab="lectures"  onclick="switchTab('lectures',this)">Lectures</button>
+    <button class="tab"        data-tab="musique"   onclick="switchTab('musique',this)">Musique</button>
+    <button class="tab"        data-tab="lieux"     onclick="switchTab('lieux',this)">Lieux & restos</button>
+    <button class="tab"        data-tab="divers"    onclick="switchTab('divers',this)">Divers</button>
+  </div>
+
+  <!-- ── FILMS ── -->
+  <div class="tab-panel active" id="tab-films">
+    <div class="section-header">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="text" class="search-in" data-cat="films" placeholder="Chercher un film…" oninput="renderCat('films')">
+        <div class="status-filters">
+          <button class="sf-btn on" data-cat="films" data-s="" onclick="setSFilter(this,'films','')">Tous</button>
+          <button class="sf-btn" data-cat="films" data-s="À voir" onclick="setSFilter(this,'films','À voir')">À voir</button>
+          <button class="sf-btn" data-cat="films" data-s="En attente" onclick="setSFilter(this,'films','En attente')">En attente</button>
+          <button class="sf-btn" data-cat="films" data-s="Vu" onclick="setSFilter(this,'films','Vu')">Vu</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNew('films')">Ajouter</button>
+    </div>
+    <div class="items-grid" id="grid-films"></div>
+  </div>
+
+  <!-- ── LECTURES ── -->
+  <div class="tab-panel" id="tab-lectures">
+    <div class="section-header">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="text" class="search-in" data-cat="lectures" placeholder="Chercher un livre…" oninput="renderCat('lectures')">
+        <div class="status-filters">
+          <button class="sf-btn on" data-cat="lectures" data-s="" onclick="setSFilter(this,'lectures','')">Tous</button>
+          <button class="sf-btn" data-cat="lectures" data-s="À lire" onclick="setSFilter(this,'lectures','À lire')">À lire</button>
+          <button class="sf-btn" data-cat="lectures" data-s="En cours" onclick="setSFilter(this,'lectures','En cours')">En cours</button>
+          <button class="sf-btn" data-cat="lectures" data-s="Lu" onclick="setSFilter(this,'lectures','Lu')">Lu</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNew('lectures')">Ajouter</button>
+    </div>
+    <div class="items-grid" id="grid-lectures"></div>
+  </div>
+
+  <!-- ── MUSIQUE ── -->
+  <div class="tab-panel" id="tab-musique">
+    <div class="section-header">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="text" class="search-in" data-cat="musique" placeholder="Artiste, album, morceau…" oninput="renderCat('musique')">
+        <div class="status-filters">
+          <button class="sf-btn on" data-cat="musique" data-s="" onclick="setSFilter(this,'musique','')">Tous</button>
+          <button class="sf-btn" data-cat="musique" data-s="À écouter" onclick="setSFilter(this,'musique','À écouter')">À écouter</button>
+          <button class="sf-btn" data-cat="musique" data-s="En écoute" onclick="setSFilter(this,'musique','En écoute')">En écoute</button>
+          <button class="sf-btn" data-cat="musique" data-s="Écouté" onclick="setSFilter(this,'musique','Écouté')">Écouté</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNew('musique')">Ajouter</button>
+    </div>
+    <div class="items-grid" id="grid-musique"></div>
+  </div>
+
+  <!-- ── LIEUX ── -->
+  <div class="tab-panel" id="tab-lieux">
+    <div class="section-header">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="text" class="search-in" data-cat="lieux" placeholder="Resto, bar, lieu…" oninput="renderCat('lieux')">
+        <div class="status-filters">
+          <button class="sf-btn on" data-cat="lieux" data-s="" onclick="setSFilter(this,'lieux','')">Tous</button>
+          <button class="sf-btn" data-cat="lieux" data-s="À visiter" onclick="setSFilter(this,'lieux','À visiter')">À visiter</button>
+          <button class="sf-btn" data-cat="lieux" data-s="Visité" onclick="setSFilter(this,'lieux','Visité')">Visité</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNew('lieux')">Ajouter</button>
+    </div>
+    <div class="items-grid" id="grid-lieux"></div>
+  </div>
+
+  <!-- ── DIVERS ── -->
+  <div class="tab-panel" id="tab-divers">
+    <div class="section-header">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+        <input type="text" class="search-in" data-cat="divers" placeholder="Série, podcast, expo…" oninput="renderCat('divers')">
+        <div class="status-filters">
+          <button class="sf-btn on" data-cat="divers" data-s="" onclick="setSFilter(this,'divers','')">Tous</button>
+          <button class="sf-btn" data-cat="divers" data-s="À voir" onclick="setSFilter(this,'divers','À voir')">À voir</button>
+          <button class="sf-btn" data-cat="divers" data-s="En cours" onclick="setSFilter(this,'divers','En cours')">En cours</button>
+          <button class="sf-btn" data-cat="divers" data-s="Fait" onclick="setSFilter(this,'divers','Fait')">Fait</button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNew('divers')">Ajouter</button>
+    </div>
+    <div class="items-grid" id="grid-divers"></div>
+  </div>
+
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config par catégorie ───────────────────────────────────
+const CATS = {
+  films: {
+    label: 'Film',
+    titlePlaceholder: 'Titre du film',
+    metaLabel: 'Réalisateur, année',
+    statuts: ['À voir','En attente','Vu'],
+    statusBar: {'À voir':'#4A6848','En attente':'#7A5030','Vu':'#3A7850'},
+    statusStyle: {'À voir':['#4A6848','rgba(122,80,48,0.10)'],'En attente':['#7A5030','rgba(122,80,48,0.12)'],'Vu':['#3A7850','rgba(46,96,64,0.12)']},
+  },
+  lectures: {
+    label: 'Livre',
+    titlePlaceholder: 'Titre du livre',
+    metaLabel: 'Auteur, année',
+    statuts: ['À lire','En cours','Lu'],
+    statusBar: {'À lire':'#4A6848','En cours':'#7A5030','Lu':'#3A7850'},
+    statusStyle: {'À lire':['#4A6848','rgba(122,80,48,0.10)'],'En cours':['#7A5030','rgba(122,80,48,0.12)'],'Lu':['#3A7850','rgba(46,96,64,0.12)']},
+  },
+  musique: {
+    label: 'Musique',
+    titlePlaceholder: 'Artiste — Album / Morceau',
+    metaLabel: 'Genre, année',
+    statuts: ['À écouter','En écoute','Écouté'],
+    statusBar: {'À écouter':'#4A6848','En écoute':'#7A5030','Écouté':'#3A7850'},
+    statusStyle: {'À écouter':['#4A6848','rgba(122,80,48,0.10)'],'En écoute':['#7A5030','rgba(122,80,48,0.12)'],'Écouté':['#3A7850','rgba(46,96,64,0.12)']},
+  },
+  lieux: {
+    label: 'Lieu',
+    titlePlaceholder: 'Nom du restaurant, bar, lieu…',
+    metaLabel: 'Type, ville, quartier',
+    statuts: ['À visiter','Visité'],
+    statusBar: {'À visiter':'#4A78B0','Visité':'#3A7850'},
+    statusStyle: {'À visiter':['#4A78B0','rgba(58,90,138,0.12)'],'Visité':['#3A7850','rgba(46,96,64,0.12)']},
+  },
+  divers: {
+    label: 'Référence',
+    titlePlaceholder: 'Titre, nom, sujet…',
+    metaLabel: 'Type (Série, Podcast, Expo…), source',
+    statuts: ['À voir','En cours','Fait'],
+    statusBar: {'À voir':'#4A6848','En cours':'#7A5030','Fait':'#3A7850'},
+    statusStyle: {'À voir':['#4A6848','rgba(122,80,48,0.10)'],'En cours':['#7A5030','rgba(122,80,48,0.12)'],'Fait':['#3A7850','rgba(46,96,64,0.12)']},
+  },
+}
+
+// ── Storage ────────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_cu_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_cu_' + k, JSON.stringify(v))
+}
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+function getItems(cat)      { return S.get(cat) || [] }
+function saveItems(cat, arr){ S.set(cat, arr) }
+
+// ── Clock ──────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg; el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── Tabs ───────────────────────────────────────────────────
+let currentCat = 'films'
+
+function switchTab(id, btn) {
+  currentCat = id
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'))
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'))
+  btn.classList.add('active')
+  document.getElementById('tab-' + id).classList.add('active')
+  renderCat(id)
+}
+
+// ── Status filters ─────────────────────────────────────────
+const activeFilters = { films:'', lectures:'', musique:'', lieux:'', divers:'' }
+
+function setSFilter(btn, cat, s) {
+  activeFilters[cat] = s
+  document.querySelectorAll(`.sf-btn[data-cat="${cat}"]`).forEach(b => b.classList.toggle('on', b.dataset.s === s))
+  renderCat(cat)
+}
+
+// ── Render grid ────────────────────────────────────────────
+function renderCat(cat) {
+  const cfg   = CATS[cat]
+  const q     = (document.querySelector(`.search-in[data-cat="${cat}"]`)?.value || '').toLowerCase()
+  const sf    = activeFilters[cat]
+  let items   = getItems(cat)
+
+  if (sf)  items = items.filter(i => i.statut === sf)
+  if (q)   items = items.filter(i => [i.titre, i.meta, i.comment, i.tags].some(v => v && String(v).toLowerCase().includes(q)))
+
+  const el = document.getElementById('grid-' + cat)
+  if (!el) return
+
+  if (!items.length) {
+    el.innerHTML = '<div class="empty-state">Rien ici pour l\'instant.</div>'
+    return
+  }
+
+  el.innerHTML = items.map(item => {
+    const sc = cfg.statusStyle[item.statut] || ['#5A7858','#DDE8D8']
+    const barColor = cfg.statusBar[item.statut] || '#5A7858'
+    const stars = item.note ? '★'.repeat(item.note) : ''
+    return `<div class="item-card" onclick="openItem('${cat}',${item.id})">
+      <button class="del-mini" onclick="event.stopPropagation();delItem('${cat}',${item.id})">×</button>
+      <div class="ic-status-bar" style="background:${barColor}"></div>
+      <div class="ic-top">
+        <div class="ic-title">${esc(item.titre)}</div>
+        ${stars ? `<div class="ic-note">${stars}</div>` : ''}
+      </div>
+      ${item.meta ? `<div class="ic-meta">${esc(item.meta)}</div>` : ''}
+      ${item.comment ? `<div class="ic-comment">${esc(item.comment)}</div>` : ''}
+      <span class="ic-status" style="color:${sc[0]};background:${sc[1]};border-color:${sc[0]}50">${item.statut}</span>
+    </div>`
+  }).join('')
+}
+
+// ── Modal new/edit ─────────────────────────────────────────
+let modalCat = ''
+let modalNote = 0
+
+function openNew(cat) {
+  modalCat  = cat
+  modalNote = 0
+  const cfg = CATS[cat]
+  renderModalForm(cat, null, cfg)
+  openOverlay()
+}
+
+function openItem(cat, id) {
+  const item = getItems(cat).find(i => i.id === id)
+  if (!item) return
+  modalCat  = cat
+  modalNote = item.note || 0
+  renderModalForm(cat, item, CATS[cat])
+  openOverlay()
+}
+
+function renderModalForm(cat, item, cfg) {
+  const starsHtml = `<div class="stars" id="m-stars">
+    ${[1,2,3,4,5].map(v => `<span class="star ${(item?.note||0)>=v?'on':''}" data-v="${v}">★</span>`).join('')}
+  </div>`
+
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.4rem;font-weight:600;margin-bottom:22px">
+      ${item ? 'Modifier' : 'Ajouter'} — ${cfg.label}
+    </div>
+    <div class="field"><div class="flabel">Titre</div>
+      <input class="fi" id="m-titre" placeholder="${cfg.titlePlaceholder}" value="${esc(item?.titre||'')}">
+    </div>
+    <div class="field"><div class="flabel">${cfg.metaLabel}</div>
+      <input class="fi" id="m-meta" placeholder="${cfg.metaLabel}…" value="${esc(item?.meta||'')}">
+    </div>
+    <div class="field"><div class="flabel">Statut</div>
+      <select class="fi" id="m-statut">
+        ${cfg.statuts.map(s => `<option ${item?.statut===s?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    <div class="field"><div class="flabel">Note</div>${starsHtml}</div>
+    <div class="field"><div class="flabel">Commentaire</div>
+      <textarea class="fi" id="m-comment" rows="3" placeholder="Ce que tu en penses, pourquoi tu veux le voir, ce qui t'a frappé…">${esc(item?.comment||'')}</textarea>
+    </div>
+    <div class="field"><div class="flabel">Recommandé par</div>
+      <input class="fi" id="m-source" placeholder="Personne, podcast, article…" value="${esc(item?.source||'')}">
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:20px;flex-wrap:wrap;gap:10px">
+      ${item ? `<button class="btn btn-danger btn-sm" onclick="delItem('${cat}',${item.id});closeModalDirect()">Supprimer</button>` : '<div></div>'}
+      <div style="display:flex;gap:10px">
+        <button class="btn" onclick="closeModalDirect()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveItem('${cat}',${item?item.id:'null'})">${item ? 'Enregistrer' : 'Ajouter'}</button>
+      </div>
+    </div>
+  `
+
+  // Init stars
+  const stars = document.querySelectorAll('#m-stars .star')
+  stars.forEach(s => {
+    s.addEventListener('click', () => {
+      modalNote = parseInt(s.dataset.v)
+      stars.forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= modalNote))
+    })
+    s.addEventListener('mouseenter', () => {
+      const v = parseInt(s.dataset.v)
+      stars.forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= v))
+    })
+    s.addEventListener('mouseleave', () => {
+      stars.forEach(x => x.classList.toggle('on', parseInt(x.dataset.v) <= modalNote))
+    })
+  })
+}
+
+function saveItem(cat, id) {
+  const titre = document.getElementById('m-titre').value.trim()
+  if (!titre) { toast('Titre requis'); return }
+
+  const items = getItems(cat)
+  const data  = {
+    id:      id || Date.now(),
+    titre,
+    meta:    document.getElementById('m-meta').value.trim(),
+    statut:  document.getElementById('m-statut').value,
+    note:    modalNote,
+    comment: document.getElementById('m-comment').value.trim(),
+    source:  document.getElementById('m-source').value.trim(),
+    time:    id ? (items.find(i=>i.id===id)?.time || new Date().toISOString()) : new Date().toISOString(),
+  }
+
+  if (id) {
+    const idx = items.findIndex(i => i.id === id)
+    if (idx >= 0) items[idx] = data
+  } else {
+    items.unshift(data)
+  }
+
+  saveItems(cat, items)
+  closeModalDirect()
+  renderCat(cat)
+  toast(id ? 'Mis à jour' : 'Ajouté')
+}
+
+function delItem(cat, id) {
+  saveItems(cat, getItems(cat).filter(i => i.id !== id))
+  renderCat(cat)
+}
+
+// ── Modal helpers ──────────────────────────────────────────
+function openOverlay()  { document.getElementById('overlay').classList.add('open'); document.body.style.overflow='hidden' }
+function closeModal(e)  { if(e.target===document.getElementById('overlay')) closeModalDirect() }
+function closeModalDirect() { document.getElementById('overlay').classList.remove('open'); document.body.style.overflow='' }
+
+// ── Init ───────────────────────────────────────────────────
+renderCat('films')
+</script>
+</body>
+</html>

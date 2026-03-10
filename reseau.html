@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Réseau — Tableau Vert</title><style>
+:root {
+  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
+  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
+  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
+  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
+  --blue:#3A5A8A;--blue-lt:#4A78B0;--blue-dim:rgba(58,90,138,0.12);
+  --purple:#5A3A7A;--purple-lt:#7A5AA0;--purple-dim:rgba(90,50,130,0.10);
+  --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
+@media(max-width:900px){.wrap{padding:32px 24px 72px}}
+@media(max-width:600px){.wrap{padding:24px 16px 80px}}
+
+/* Header */
+.header{display:flex;align-items:flex-end;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid var(--border);margin-bottom:40px;animation:up .5s ease both}
+.header-left{display:flex;align-items:baseline;gap:24px}
+.back{font-family:var(--serif);font-size:.95rem;color:var(--muted);text-decoration:none;transition:color .2s}
+.back:hover{color:var(--cream-dim)}
+.logo{font-family:var(--serif);font-size:1.9rem;font-weight:500;line-height:1}
+.logo em{font-style:italic;color:var(--green-lt);font-weight:400}
+#clock{font-family:var(--serif);font-size:1.6rem;font-weight:500}
+#date-disp{font-size:.78rem;color:var(--muted);margin-top:3px;text-align:right}
+
+/* Slabel */
+.slabel{font-family:var(--serif);font-size:.78rem;color:var(--muted);letter-spacing:.1em;margin-bottom:16px;font-weight:500;display:flex;align-items:center;gap:14px}
+.slabel::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* Tags config */
+.tag-vigneron  {--tc:#3A7850;--tb:rgba(46,96,64,0.12)}
+.tag-mentor    {--tc:#8A5828;--tb:rgba(122,80,48,0.12)}
+.tag-chef      {--tc:#4A78B0;--tb:rgba(58,90,138,0.12)}
+.tag-pote      {--tc:#7A5AA0;--tb:rgba(90,50,130,0.10)}
+.tag-pro       {--tc:#6A6A4A;--tb:rgba(122,80,48,0.08)}
+.tag-popup     {--tc:#A04040;--tb:rgba(160,48,48,0.08)}
+.tag-presse    {--tc:#4A9868;--tb:#DDE8D8}
+.tag-investisseur{--tc:#806A30;--tb:rgba(122,80,48,0.08)}
+
+.tag-chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.68rem;font-weight:500;border:1px solid;color:var(--tc);background:var(--tb);border-color:color-mix(in srgb,var(--tc) 40%,transparent)}
+
+/* Buttons */
+.btn{padding:7px 18px;border-radius:24px;font-family:var(--sans);font-size:.8rem;font-weight:500;cursor:pointer;transition:all .2s;border:1px solid var(--border2);background:transparent;color:var(--muted)}
+.btn:hover{color:var(--cream-dim)}
+.btn-primary{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+.btn-primary:hover{background:var(--green);color:var(--bg)}
+.btn-sm{padding:5px 14px;font-size:.75rem}
+.btn-danger{border-color:var(--red);color:var(--red)}
+.btn-danger:hover{background:var(--red-dim)}
+
+/* Layout principal */
+.main-layout{display:grid;grid-template-columns:300px 1fr;gap:32px}
+@media(max-width:900px){.main-layout{grid-template-columns:1fr}}
+
+/* Sidebar filtres */
+.sidebar{display:flex;flex-direction:column;gap:20px}
+.filter-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+
+.search-in{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:28px;padding:10px 16px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s}
+.search-in:focus{border-color:var(--border2)}
+.search-in::placeholder{color:var(--muted)}
+
+.tag-filters{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.tf-btn{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.82rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s;text-align:left}
+.tf-btn:hover{border-color:var(--border2);color:var(--cream-dim)}
+.tf-btn.on{background:var(--surface2);border-color:var(--border2);color:var(--cream)}
+.tf-count{font-size:.7rem;opacity:.6;font-family:var(--sans)}
+
+.relance-list{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.relance-item{padding:10px 12px;background:var(--bg2);border-radius:8px;border-left:2px solid var(--ocre);cursor:pointer;transition:background .2s}
+.relance-item:hover{background:var(--surface2)}
+.ri-name{font-size:.85rem;color:var(--cream-dim);font-weight:500}
+.ri-delay{font-size:.7rem;color:var(--ocre);margin-top:2px}
+
+/* Contacts list */
+.contacts-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.sort-row{display:flex;gap:8px}
+.sort-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.sort-btn.on{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
+
+.contacts-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+
+.contact-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;cursor:pointer;transition:all .22s;position:relative}
+.contact-card:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,.4)}
+
+.cc-top{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px}
+.cc-name{font-family:var(--serif);font-size:1.05rem;font-weight:600;color:var(--cream);line-height:1.2}
+.cc-structure{font-size:.8rem;color:var(--muted);margin-bottom:8px}
+.cc-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.cc-region{font-size:.75rem;color:var(--muted);margin-bottom:6px}
+.cc-last{font-size:.7rem;color:var(--muted)}
+.cc-last.stale{color:var(--ocre)}
+.cc-projet{font-size:.78rem;color:var(--cream-dim);margin-top:6px;border-left:2px solid var(--border);padding-left:8px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+.empty-state{font-family:var(--serif);font-style:italic;font-size:.95rem;color:var(--muted);text-align:center;padding:48px 0;grid-column:1/-1}
+
+/* Modal */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;backdrop-filter:blur(4px)}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);width:100%;max-width:780px;padding:36px;position:relative;animation:up .3s ease both}
+@media(max-width:600px){.modal{padding:22px 16px}}
+.modal-close{position:absolute;top:20px;right:20px;background:none;border:none;color:var(--muted);font-size:1.2rem;cursor:pointer;transition:color .2s;padding:4px 8px}
+.modal-close:hover{color:var(--cream)}
+
+/* Form dans modal */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+.flabel{font-family:var(--serif);font-size:.75rem;color:var(--muted);font-weight:500;letter-spacing:.06em}
+input.fi,textarea.fi,select.fi{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--cream);font-family:var(--sans);font-size:.88rem;outline:none;transition:border-color .2s;width:100%}
+input.fi:focus,textarea.fi:focus,select.fi:focus{border-color:var(--border2)}
+input.fi::placeholder,textarea.fi::placeholder{color:var(--muted)}
+select.fi option{background:var(--bg2)}
+textarea.fi{resize:vertical;line-height:1.6}
+
+.tag-select{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.ts-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
+.ts-btn.on{color:var(--tc);background:var(--tb);border-color:color-mix(in srgb,var(--tc) 50%,transparent)}
+
+/* Interactions log */
+.interactions-log{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;margin-top:8px}
+.interactions-log::-webkit-scrollbar{width:3px}
+.interactions-log::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.interaction-item{background:var(--surface);border-radius:8px;padding:12px 14px;border-left:2px solid var(--border);position:relative}
+.interaction-item:hover .del-btn{opacity:1}
+.int-text{font-size:.85rem;color:var(--cream-dim);white-space:pre-wrap;word-break:break-word}
+.int-time{font-size:.65rem;color:var(--muted);margin-top:5px}
+.del-btn{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 6px;border-radius:4px}
+.del-btn:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+
+/* Fiche view */
+.fiche-view .fv-name{font-family:var(--serif);font-size:1.8rem;font-weight:600;margin-bottom:4px}
+.fiche-view .fv-structure{font-family:var(--serif);font-style:italic;font-size:1rem;color:var(--cream-dim);margin-bottom:12px}
+.fiche-view .fv-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.fiche-view .fv-section{margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+.fiche-view .fv-section:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.fiche-view .fv-label{font-family:var(--serif);font-size:.72rem;color:var(--muted);letter-spacing:.1em;font-weight:500;margin-bottom:6px}
+.fiche-view .fv-text{font-size:.9rem;color:var(--cream-dim);line-height:1.65;white-space:pre-wrap}
+
+/* Toast */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--surface2);border:1px solid var(--green);color:var(--green-lt);padding:10px 22px;border-radius:28px;font-size:.82rem;transition:transform .28s ease;z-index:300;white-space:nowrap;pointer-events:none}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Réseau <em>& Écosystème</em></div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <div class="main-layout">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+
+      <div class="filter-card">
+        <div class="slabel">Recherche</div>
+        <input type="text" class="search-in" id="searchIn" placeholder="Nom, structure, région…" oninput="render()">
+      </div>
+
+      <div class="filter-card">
+        <div class="slabel">Catégorie</div>
+        <div class="tag-filters" id="tagFilters"></div>
+      </div>
+
+      <div class="filter-card">
+        <div class="slabel">À relancer</div>
+        <div class="relance-list" id="relanceList">
+          <div style="font-family:var(--serif);font-style:italic;font-size:.82rem;color:var(--muted)">Personne à relancer.</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="openNew()" style="width:100%;justify-content:center;display:flex">
+        Ajouter un contact
+      </button>
+
+    </aside>
+
+    <!-- Main -->
+    <div>
+      <div class="contacts-header">
+        <div class="slabel" style="margin-bottom:0;flex:1">Contacts <span id="countLabel" style="color:var(--muted);font-family:var(--sans);font-size:.75rem;font-weight:400"></span></div>
+        <div class="sort-row">
+          <button class="sort-btn on" data-sort="recent" onclick="setSort(this,'recent')">Récents</button>
+          <button class="sort-btn" data-sort="alpha"  onclick="setSort(this,'alpha')">A–Z</button>
+          <button class="sort-btn" data-sort="relance" onclick="setSort(this,'relance')">À relancer</button>
+        </div>
+      </div>
+      <div class="contacts-grid" id="contactsGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Config ────────────────────────────────────────────────
+const TAGS = [
+  { k:'vigneron',     label:'Vigneron',      tc:'#3A7850', tb:'rgba(46,96,64,0.12)' },
+  { k:'mentor',       label:'Mentor',        tc:'#8A5828', tb:'rgba(122,80,48,0.12)' },
+  { k:'chef',         label:'Chef',          tc:'#4A78B0', tb:'rgba(58,90,138,0.12)' },
+  { k:'pote',         label:'Pote',          tc:'#7A5AA0', tb:'rgba(90,50,130,0.10)' },
+  { k:'pro',          label:'Pro / Métier',  tc:'#6A6A4A', tb:'rgba(122,80,48,0.08)' },
+  { k:'popup',        label:'Pop-up',        tc:'#A04040', tb:'rgba(160,48,48,0.08)' },
+  { k:'presse',       label:'Presse / Média',tc:'#4A9868', tb:'#DDE8D8' },
+  { k:'investisseur', label:'Investisseur',  tc:'#806A30', tb:'rgba(122,80,48,0.08)' },
+]
+
+// Contacts pré-remplis depuis l'écosystème Tableau Vert
+const PRELOADED = [
+  { nom:'Babass', structure:'Domaine', tags:['vigneron'], region:'Loire', notes:'Référence réseau vigneron', relanceJours:30 },
+  { nom:'Saurigny', structure:'Domaine Saurigny', tags:['vigneron'], region:'Anjou, Loire', notes:'', relanceJours:30 },
+  { nom:'Guettier', structure:'', tags:['vigneron'], region:'Loire', notes:'', relanceJours:60 },
+  { nom:'Richard Leroy', structure:'Domaine Richard Leroy', tags:['vigneron'], region:'Anjou, Loire', notes:'Référence Noëls de Montbenault', relanceJours:60 },
+  { nom:'Alice Bouvot', structure:"L'Octavin", tags:['vigneron'], region:'Jura', notes:'', relanceJours:60 },
+  { nom:'Michel Gahier', structure:'Domaine Gahier', tags:['vigneron'], region:'Jura', notes:'', relanceJours:90 },
+  { nom:'Dodane', structure:'', tags:['vigneron'], region:'Jura', notes:'', relanceJours:90 },
+  { nom:'Brignot', structure:'', tags:['vigneron'], region:'', notes:'', relanceJours:90 },
+  { nom:'Labet', structure:'Domaine Labet', tags:['vigneron'], region:'Jura', notes:'', relanceJours:90 },
+  { nom:'Hugues de la Bourdonnaye', structure:'', tags:['vigneron'], region:'', notes:'', relanceJours:90 },
+  { nom:'Julien Frémont', structure:'', tags:['vigneron'], region:'Normandie', notes:'Cidres et poiré', relanceJours:90 },
+  { nom:'Martin Wachner', structure:'', tags:['vigneron'], region:'Alsace', notes:'', relanceJours:90 },
+  { nom:'Aurélien Lefort', structure:'', tags:['vigneron'], region:'', notes:'', relanceJours:90 },
+  { nom:'La Ferme des Sept Lunes', structure:'La Ferme des Sept Lunes', tags:['vigneron'], region:'Ardèche', notes:'', relanceJours:60 },
+]
+
+// ── Storage ───────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_rs_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_rs_' + k, JSON.stringify(v))
+}
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+
+function getContacts() { return S.get('contacts') || [] }
+function saveContacts(arr) { S.set('contacts', arr) }
+
+function getInteractions(id) { return S.get('int_' + id) || [] }
+function saveInteractions(id, arr) { S.set('int_' + id, arr) }
+
+// ── Clock ─────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── Preload ───────────────────────────────────────────────
+function maybePreload() {
+  if (S.get('preloaded')) return
+  const contacts = PRELOADED.map((p, i) => ({
+    id: Date.now() + i,
+    nom: p.nom,
+    structure: p.structure || '',
+    tags: p.tags,
+    region: p.region || '',
+    notes: p.notes || '',
+    projet: '',
+    email: '',
+    tel: '',
+    instagram: '',
+    comment: '',
+    relanceJours: p.relanceJours || 60,
+    lastContact: null,
+    time: new Date().toISOString(),
+  }))
+  saveContacts(contacts)
+  S.set('preloaded', true)
+}
+
+// ── State ─────────────────────────────────────────────────
+let activeTag  = ''
+let activeSort = 'recent'
+
+// ── Tag filters sidebar ───────────────────────────────────
+function buildTagFilters() {
+  const contacts = getContacts()
+  const el = document.getElementById('tagFilters')
+  el.innerHTML = [
+    { k:'', label:'Tous', tc:'var(--cream-dim)', tb:'transparent' },
+    ...TAGS
+  ].map(t => {
+    const count = t.k
+      ? contacts.filter(c => (c.tags||[]).includes(t.k)).length
+      : contacts.length
+    return `<button class="tf-btn ${activeTag === t.k ? 'on':''}" onclick="setTagFilter('${t.k}',this)">
+      <span style="color:${t.tc}">${t.label}</span>
+      <span class="tf-count">${count}</span>
+    </button>`
+  }).join('')
+}
+
+function setTagFilter(k, btn) {
+  activeTag = k
+  render()
+}
+
+function setSort(btn, s) {
+  activeSort = s
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.toggle('on', b.dataset.sort === s))
+  render()
+}
+
+// ── Relance ───────────────────────────────────────────────
+function buildRelance() {
+  const contacts = getContacts()
+  const now = Date.now()
+  const stale = contacts.filter(c => {
+    const last = c.lastContact ? new Date(c.lastContact).getTime() : new Date(c.time).getTime()
+    const days = (now - last) / (1000 * 3600 * 24)
+    return days > (c.relanceJours || 60)
+  }).sort((a, b) => {
+    const da = a.lastContact || a.time
+    const db = b.lastContact || b.time
+    return new Date(da) - new Date(db)
+  }).slice(0, 6)
+
+  const el = document.getElementById('relanceList')
+  if (!stale.length) {
+    el.innerHTML = '<div style="font-family:var(--serif);font-style:italic;font-size:.82rem;color:var(--muted)">Personne à relancer.</div>'
+    return
+  }
+  el.innerHTML = stale.map(c => {
+    const last = c.lastContact || c.time
+    const days = Math.round((now - new Date(last).getTime()) / (1000 * 3600 * 24))
+    return `<div class="relance-item" onclick="openContact(${c.id})">
+      <div class="ri-name">${esc(c.nom)}</div>
+      <div class="ri-delay">Il y a ${days} jours</div>
+    </div>`
+  }).join('')
+}
+
+// ── Main render ───────────────────────────────────────────
+function render() {
+  buildTagFilters()
+  buildRelance()
+
+  const q = (document.getElementById('searchIn').value || '').toLowerCase()
+  let contacts = getContacts()
+
+  if (activeTag)  contacts = contacts.filter(c => (c.tags||[]).includes(activeTag))
+  if (q) contacts = contacts.filter(c =>
+    [c.nom, c.structure, c.region, c.notes, c.projet, c.comment]
+      .some(v => v && v.toLowerCase().includes(q))
+  )
+
+  if (activeSort === 'alpha')   contacts.sort((a,b) => a.nom.localeCompare(b.nom))
+  if (activeSort === 'recent')  contacts.sort((a,b) => new Date(b.time) - new Date(a.time))
+  if (activeSort === 'relance') {
+    const now = Date.now()
+    contacts.sort((a,b) => {
+      const da = new Date(a.lastContact||a.time).getTime()
+      const db = new Date(b.lastContact||b.time).getTime()
+      return da - db
+    })
+  }
+
+  document.getElementById('countLabel').textContent = contacts.length + ' contact' + (contacts.length > 1 ? 's' : '')
+
+  const el = document.getElementById('contactsGrid')
+  if (!contacts.length) {
+    el.innerHTML = '<div class="empty-state">Aucun contact trouvé.</div>'
+    return
+  }
+
+  const now = Date.now()
+  el.innerHTML = contacts.map(c => {
+    const last = c.lastContact || c.time
+    const days = Math.round((now - new Date(last).getTime()) / (1000 * 3600 * 24))
+    const stale = days > (c.relanceJours || 60)
+    const tagsHtml = (c.tags||[]).map(tk => {
+      const t = TAGS.find(x => x.k === tk)
+      if (!t) return ''
+      return `<span class="tag-chip tag-${tk}" style="--tc:${t.tc};--tb:${t.tb}">${t.label}</span>`
+    }).join('')
+
+    return `<div class="contact-card" onclick="openContact(${c.id})">
+      <div class="cc-top">
+        <div class="cc-name">${esc(c.nom)}</div>
+      </div>
+      ${c.structure ? `<div class="cc-structure">${esc(c.structure)}</div>` : ''}
+      ${tagsHtml ? `<div class="cc-tags">${tagsHtml}</div>` : ''}
+      ${c.region ? `<div class="cc-region">${esc(c.region)}</div>` : ''}
+      ${c.projet ? `<div class="cc-projet">${esc(c.projet)}</div>` : ''}
+      <div class="cc-last ${stale?'stale':''}">
+        ${c.lastContact ? 'Vu il y a ' + days + ' j' : 'Ajouté il y a ' + days + ' j'}
+        ${stale ? ' · à relancer' : ''}
+      </div>
+    </div>`
+  }).join('')
+}
+
+// ── Modal helpers ─────────────────────────────────────────
+let modalMode = null // 'new' | 'edit' | 'view'
+let modalId   = null
+
+function openNew() {
+  modalMode = 'new'
+  modalId   = null
+  renderModalForm(null)
+  openOverlay()
+}
+
+function openContact(id) {
+  const c = getContacts().find(x => x.id === id)
+  if (!c) return
+  modalMode = 'view'
+  modalId   = id
+  renderModalView(c)
+  openOverlay()
+}
+
+function openOverlay() {
+  document.getElementById('overlay').classList.add('open')
+  document.body.style.overflow = 'hidden'
+}
+
+function closeModal(e) { if (e.target === document.getElementById('overlay')) closeModalDirect() }
+function closeModalDirect() {
+  document.getElementById('overlay').classList.remove('open')
+  document.body.style.overflow = ''
+  render()
+}
+
+// ── Modal form (new / edit) ───────────────────────────────
+let formTags = []
+
+function renderModalForm(c) {
+  formTags = c ? [...(c.tags||[])] : []
+
+  const tagsHtml = TAGS.map(t =>
+    `<button class="ts-btn tag-${t.k} ${formTags.includes(t.k)?'on':''}" style="--tc:${t.tc};--tb:${t.tb}" data-tk="${t.k}" onclick="toggleFormTag(this,'${t.k}')">${t.label}</button>`
+  ).join('')
+
+  document.getElementById('modal-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:1.5rem;font-weight:600;margin-bottom:24px">${c ? 'Modifier' : 'Nouveau contact'}</div>
+    <div class="form-grid">
+      <div class="field"><div class="flabel">Nom</div><input class="fi" id="f-nom" placeholder="Nom, prénom ou alias" value="${esc(c?.nom||'')}"></div>
+      <div class="field"><div class="flabel">Structure / Domaine</div><input class="fi" id="f-structure" placeholder="ex. Domaine Richard Leroy" value="${esc(c?.structure||'')}"></div>
+      <div class="field full"><div class="flabel">Catégories</div><div class="tag-select">${tagsHtml}</div></div>
+      <div class="field"><div class="flabel">Région</div><input class="fi" id="f-region" placeholder="ex. Anjou, Loire" value="${esc(c?.region||'')}"></div>
+      <div class="field"><div class="flabel">Relance tous les (jours)</div><input class="fi" id="f-relance" type="number" placeholder="60" value="${c?.relanceJours||60}"></div>
+      <div class="field"><div class="flabel">Email</div><input class="fi" id="f-email" type="email" placeholder="" value="${esc(c?.email||'')}"></div>
+      <div class="field"><div class="flabel">Téléphone</div><input class="fi" id="f-tel" placeholder="" value="${esc(c?.tel||'')}"></div>
+      <div class="field"><div class="flabel">Instagram</div><input class="fi" id="f-insta" placeholder="@" value="${esc(c?.instagram||'')}"></div>
+      <div class="field"><div class="flabel">Comment rencontré</div><input class="fi" id="f-comment" placeholder="Salon, caveau, intro par…" value="${esc(c?.comment||'')}"></div>
+      <div class="field full"><div class="flabel">Notes</div><textarea class="fi" id="f-notes" rows="3" placeholder="Impressions, caractère, ce qu'on s'est dit…">${esc(c?.notes||'')}</textarea></div>
+      <div class="field full"><div class="flabel">Projet potentiel</div><textarea class="fi" id="f-projet" rows="2" placeholder="Pop-up, collaboration, sourcing, résidence…">${esc(c?.projet||'')}</textarea></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px">
+      ${c ? `<button class="btn btn-danger btn-sm" onclick="deleteContact(${c.id})">Supprimer</button>` : ''}
+      <button class="btn" onclick="closeModalDirect()">Annuler</button>
+      <button class="btn btn-primary" onclick="saveContact(${c?c.id:'null'})">${c ? 'Enregistrer' : 'Ajouter'}</button>
+    </div>
+  `
+}
+
+function toggleFormTag(btn, k) {
+  if (formTags.includes(k)) {
+    formTags = formTags.filter(t => t !== k)
+    btn.classList.remove('on')
+  } else {
+    formTags.push(k)
+    btn.classList.add('on')
+  }
+}
+
+function saveContact(id) {
+  const nom = document.getElementById('f-nom').value.trim()
+  if (!nom) { toast('Nom requis'); return }
+
+  const contacts = getContacts()
+
+  const data = {
+    id:           id || Date.now(),
+    nom,
+    structure:    document.getElementById('f-structure').value.trim(),
+    tags:         formTags,
+    region:       document.getElementById('f-region').value.trim(),
+    email:        document.getElementById('f-email').value.trim(),
+    tel:          document.getElementById('f-tel').value.trim(),
+    instagram:    document.getElementById('f-insta').value.trim(),
+    comment:      document.getElementById('f-comment').value.trim(),
+    notes:        document.getElementById('f-notes').value.trim(),
+    projet:       document.getElementById('f-projet').value.trim(),
+    relanceJours: parseInt(document.getElementById('f-relance').value) || 60,
+    time:         id ? (contacts.find(c=>c.id===id)?.time || new Date().toISOString()) : new Date().toISOString(),
+    lastContact:  id ? (contacts.find(c=>c.id===id)?.lastContact || null) : null,
+  }
+
+  if (id) {
+    const idx = contacts.findIndex(c => c.id === id)
+    if (idx >= 0) contacts[idx] = data
+  } else {
+    contacts.unshift(data)
+  }
+
+  saveContacts(contacts)
+  closeModalDirect()
+  toast(id ? 'Contact mis à jour' : 'Contact ajouté')
+}
+
+function deleteContact(id) {
+  if (!confirm('Supprimer ce contact ?')) return
+  saveContacts(getContacts().filter(c => c.id !== id))
+  closeModalDirect()
+  toast('Contact supprimé')
+}
+
+// ── Modal view ────────────────────────────────────────────
+function renderModalView(c) {
+  const tagsHtml = (c.tags||[]).map(tk => {
+    const t = TAGS.find(x => x.k === tk)
+    if (!t) return ''
+    return `<span class="tag-chip tag-${tk}" style="--tc:${t.tc};--tb:${t.tb}">${t.label}</span>`
+  }).join('')
+
+  const interactions = getInteractions(c.id)
+
+  const section = (label, val) => val
+    ? `<div class="fv-section"><div class="fv-label">${label}</div><div class="fv-text">${esc(val)}</div></div>`
+    : ''
+
+  document.getElementById('modal-content').innerHTML = `
+    <div class="fiche-view">
+      <div class="fv-name">${esc(c.nom)}</div>
+      ${c.structure ? `<div class="fv-structure">${esc(c.structure)}</div>` : ''}
+      <div class="fv-tags">${tagsHtml}</div>
+
+      ${section('Région', c.region)}
+      ${section('Comment rencontré', c.comment)}
+      ${c.email||c.tel||c.instagram ? `
+        <div class="fv-section">
+          <div class="fv-label">Contact</div>
+          <div class="fv-text">${[c.email, c.tel, c.instagram ? '@'+c.instagram : ''].filter(Boolean).join('  ·  ')}</div>
+        </div>` : ''}
+      ${section('Notes', c.notes)}
+      ${section('Projet potentiel', c.projet)}
+
+      <!-- Interactions -->
+      <div class="fv-section">
+        <div class="fv-label">Journal des interactions</div>
+        <div class="interactions-log" id="intLog">${renderIntLog(c.id)}</div>
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <input class="fi" id="int-input" placeholder="Note d'interaction…" style="flex:1;min-width:200px;padding:8px 12px">
+          <button class="btn btn-sm btn-primary" onclick="addInteraction(${c.id})">Ajouter</button>
+          <button class="btn btn-sm" onclick="markContacted(${c.id})">Marquer contacté</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:20px">
+        <button class="btn btn-sm" onclick="openEdit(${c.id})">Modifier</button>
+      </div>
+    </div>
+  `
+}
+
+function renderIntLog(id) {
+  const ints = getInteractions(id)
+  if (!ints.length) return '<div style="font-family:var(--serif);font-style:italic;font-size:.85rem;color:var(--muted);padding:8px 0">Aucune interaction enregistrée.</div>'
+  return ints.map(it => `
+    <div class="interaction-item">
+      <button class="del-btn" onclick="delInteraction(${id},${it.id})">×</button>
+      <div class="int-text">${esc(it.text)}</div>
+      <div class="int-time">${fmtShort(it.time)}</div>
+    </div>
+  `).join('')
+}
+
+function addInteraction(id) {
+  const inp = document.getElementById('int-input')
+  const txt = inp.value.trim()
+  if (!txt) return
+  const ints = getInteractions(id)
+  ints.unshift({ id: Date.now(), text: txt, time: new Date().toISOString() })
+  saveInteractions(id, ints)
+  markContacted(id, true)
+  inp.value = ''
+  document.getElementById('intLog').innerHTML = renderIntLog(id)
+}
+
+function delInteraction(cid, iid) {
+  saveInteractions(cid, getInteractions(cid).filter(i => i.id !== iid))
+  document.getElementById('intLog').innerHTML = renderIntLog(cid)
+}
+
+function markContacted(id, silent) {
+  const contacts = getContacts()
+  const idx = contacts.findIndex(c => c.id === id)
+  if (idx >= 0) {
+    contacts[idx].lastContact = new Date().toISOString()
+    saveContacts(contacts)
+  }
+  if (!silent) toast('Contact marqué comme vu')
+}
+
+function openEdit(id) {
+  const c = getContacts().find(x => x.id === id)
+  if (!c) return
+  modalMode = 'edit'
+  modalId   = id
+  renderModalForm(c)
+}
+
+const fmtShort = iso => {
+  const d = new Date(iso)
+  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short',year:'numeric'}) + ' ' +
+         d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+}
+
+// ── Init ──────────────────────────────────────────────────
+maybePreload()
+render()
+</script>
+</body>
+</html>

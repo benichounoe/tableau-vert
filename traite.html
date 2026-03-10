@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#D8E8D4">
+  <link rel="manifest" href="manifest.json">
+
+<title>Traité de Référence</title><style>
+:root {
+  --bg:        #EAF1E6;
+  --bg2:       #DDE8D8;
+  --surface:   #F0F5EE;
+  --surface2:  #E8F0E4;
+  --border:    rgba(80,110,78,0.22);
+  --border2:   rgba(80,110,78,0.38);
+  --green:     #2E6040;
+  --green-lt:  #3A7850;
+  --green-dim: rgba(46,96,64,0.12);
+  --cream:     #1A2E18;
+  --cream-dim: #4A6848;
+  --muted:     #5A7858;
+  --ocre:      #7A5030;
+  --ocre-dim:  rgba(122,80,48,0.12);
+  --red:       #A03030;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans:  'DM Sans', sans-serif;
+  --r: 14px;
+
+  /* Statuts */
+  --s0: #DDE8D8; /* à faire */
+  --s1: rgba(46,96,64,0.10); /* recherches */
+  --s2: rgba(46,96,64,0.10); /* rédaction */
+  --s3: rgba(80,80,20,0.10); /* révision */
+  --s4: rgba(46,96,64,0.12); /* validé */
+  --s0t: #5A7858;
+  --s1t: #5A9040;
+  --s2t: #789020;
+  --s3t: #9A7820;
+  --s4t: #3A7850;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { min-height: 100vh; background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%); color: var(--cream); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+
+.wrap { max-width: 1280px; margin: 0 auto; padding: 48px 48px 72px; }
+@media (max-width: 900px) { .wrap { padding: 32px 24px 72px; } }
+@media (max-width: 600px) { .wrap { padding: 24px 16px 80px; } }
+
+/* ── Header ── */
+.header { display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 28px; border-bottom: 1px solid var(--border); margin-bottom: 40px; animation: up .5s ease both; }
+.header-left { display: flex; align-items: baseline; gap: 24px; }
+.back { font-family: var(--serif); font-size: .95rem; color: var(--muted); text-decoration: none; transition: color .2s; }
+.back:hover { color: var(--cream-dim); }
+.logo { font-family: var(--serif); font-size: 1.9rem; font-weight: 500; line-height: 1; }
+.logo em { font-style: italic; color: var(--green-lt); font-weight: 400; }
+#clock { font-family: var(--serif); font-size: 1.6rem; font-weight: 500; }
+#date-disp { font-size: .78rem; color: var(--muted); margin-top: 3px; text-align: right; }
+
+/* ── Section label ── */
+.slabel { font-family: var(--serif); font-size: .78rem; color: var(--muted); letter-spacing: .1em; margin-bottom: 16px; font-weight: 500; display: flex; align-items: center; gap: 14px; }
+.slabel::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── Global progress ── */
+.global-bar { margin-bottom: 40px; animation: up .5s .06s ease both; }
+.gbar-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+.gbar-pct { font-family: var(--serif); font-size: 2rem; font-weight: 600; color: var(--green-lt); }
+.gbar-sub { font-size: .82rem; color: var(--muted); }
+.gbar-track { height: 6px; background: var(--surface2); border-radius: 3px; overflow: hidden; margin-bottom: 8px; }
+.gbar-fill { height: 100%; background: linear-gradient(90deg, var(--green-dim), var(--green-lt)); border-radius: 3px; transition: width .7s ease; }
+.gbar-legend { display: flex; gap: 20px; flex-wrap: wrap; }
+.leg { display: flex; align-items: center; gap: 6px; font-size: .75rem; color: var(--muted); }
+.leg-dot { width: 8px; height: 8px; border-radius: 2px; }
+
+/* ── Frise ── */
+.frise-section { margin-bottom: 40px; animation: up .5s .1s ease both; }
+.frise { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; position: relative; }
+@media (max-width: 700px) { .frise { grid-template-columns: repeat(3, 1fr); gap: 6px; } }
+
+.frise-item {
+  padding: 14px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all .2s;
+  position: relative;
+  overflow: hidden;
+}
+.frise-item::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--border);
+  transition: background .3s;
+}
+.frise-item.done::before   { background: var(--green-lt); }
+.frise-item.active::before { background: var(--ocre); }
+.frise-item.future::before { background: var(--border); }
+
+.frise-item:hover { border-color: var(--border2); background: var(--surface2); }
+
+.frise-num { font-family: var(--serif); font-size: .7rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.frise-name { font-family: var(--serif); font-size: .82rem; font-weight: 500; color: var(--cream-dim); line-height: 1.3; }
+.frise-item.done .frise-name { color: var(--green-lt); }
+.frise-item.active .frise-name { color: var(--ocre); }
+.frise-dates { font-size: .68rem; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+.frise-vol { font-size: .65rem; color: var(--muted); margin-top: 4px; }
+
+/* ── Vol grid ── */
+.vols-section { margin-bottom: 40px; animation: up .5s .14s ease both; }
+
+.vols-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+}
+
+.vol-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: all .22s;
+  position: relative;
+}
+.vol-card:hover { border-color: var(--border2); background: var(--surface2); transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.4); }
+
+.vol-num { font-family: var(--serif); font-size: .72rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+.vol-title { font-family: var(--serif); font-size: .95rem; font-weight: 500; color: var(--cream); line-height: 1.3; margin-bottom: 10px; }
+.vol-subtitle { font-family: var(--serif); font-size: .78rem; font-style: italic; color: var(--muted); margin-bottom: 12px; line-height: 1.3; }
+
+.vol-status {
+  display: inline-block;
+  font-size: .65rem;
+  font-weight: 500;
+  padding: 3px 10px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+}
+
+.vol-progress { height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+.vol-progress-fill { height: 100%; border-radius: 2px; transition: width .5s ease; }
+
+.vol-badge {
+  position: absolute;
+  top: 12px; right: 12px;
+  font-size: .6rem;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 8px;
+  background: var(--green-dim);
+  color: var(--green-lt);
+  border: 1px solid var(--green);
+}
+
+/* ── Modal / detail ── */
+.overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 100;
+  backdrop-filter: blur(4px);
+  animation: fadeIn .2s ease;
+}
+.overlay.open { display: flex; align-items: flex-start; justify-content: center; padding: 40px 20px; overflow-y: auto; }
+
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  width: 100%;
+  max-width: 860px;
+  padding: 36px;
+  position: relative;
+  animation: up .3s ease both;
+}
+@media (max-width: 600px) { .modal { padding: 24px 18px; } }
+
+.modal-close {
+  position: absolute;
+  top: 20px; right: 20px;
+  background: none; border: none;
+  color: var(--muted); font-size: 1.2rem;
+  cursor: pointer; transition: color .2s;
+  font-family: var(--sans); padding: 4px 8px;
+}
+.modal-close:hover { color: var(--cream); }
+
+.modal-header { margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+.modal-vol { font-family: var(--serif); font-size: .78rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+.modal-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; line-height: 1.2; margin-bottom: 4px; }
+.modal-subtitle { font-family: var(--serif); font-style: italic; font-size: 1rem; color: var(--muted); }
+
+.modal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 28px; }
+@media (max-width: 620px) { .modal-grid { grid-template-columns: 1fr; } }
+
+/* Statut selector */
+.status-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 20px; }
+.s-btn {
+  padding: 6px 14px; border-radius: 20px; border: 1px solid var(--border2);
+  background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500;
+  cursor: pointer; font-family: var(--sans); transition: all .2s;
+}
+.s-btn[data-s="0"].on { background: var(--s0); border-color: var(--s0t); color: var(--s0t); }
+.s-btn[data-s="1"].on { background: var(--s1); border-color: var(--s1t); color: var(--s1t); }
+.s-btn[data-s="2"].on { background: var(--s2); border-color: var(--s2t); color: var(--s2t); }
+.s-btn[data-s="3"].on { background: var(--s3); border-color: var(--s3t); color: var(--s3t); }
+.s-btn[data-s="4"].on { background: var(--s4); border-color: var(--s4t); color: var(--s4t); }
+
+/* Chapitres */
+.chapters { display: flex; flex-direction: column; gap: 8px; }
+.chapter-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; cursor: pointer; transition: all .2s;
+}
+.chapter-row:hover { background: var(--surface2); border-color: var(--border2); }
+.ch-num { font-family: var(--serif); font-size: .82rem; color: var(--muted); min-width: 28px; font-weight: 500; }
+.ch-title { font-size: .88rem; color: var(--cream-dim); flex: 1; }
+.ch-status { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--border2); background: var(--surface2); transition: all .2s; flex-shrink: 0; }
+.ch-status.done { background: var(--green-lt); border-color: var(--green); }
+.ch-status.wip  { background: var(--ocre); border-color: #9A6840; }
+
+/* Zones texte */
+.field-group { display: flex; flex-direction: column; gap: 8px; }
+.field-label { font-family: var(--serif); font-size: .75rem; color: var(--muted); font-weight: 500; letter-spacing: .06em; }
+textarea.fta {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px 14px; color: var(--cream-dim);
+  font-family: var(--sans); font-size: .85rem; line-height: 1.6;
+  resize: vertical; outline: none; min-height: 90px;
+  transition: border-color .2s;
+}
+textarea.fta:focus { border-color: var(--border2); color: var(--cream); }
+textarea.fta::placeholder { color: var(--muted); }
+
+/* Prompts section */
+.prompts-section { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--border); }
+.prompt-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; max-height: 320px; overflow-y: auto; }
+.prompt-list::-webkit-scrollbar { width: 3px; }
+.prompt-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+.prompt-item { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; position: relative; }
+.prompt-item:hover .del-btn { opacity: 1; }
+.prompt-label { font-size: .68rem; color: var(--green-lt); font-weight: 500; margin-bottom: 6px; letter-spacing: .06em; }
+.prompt-text { font-size: .84rem; color: var(--cream-dim); white-space: pre-wrap; word-break: break-word; margin-bottom: 8px; }
+.prompt-result { font-size: .82rem; color: var(--muted); background: var(--bg2); border-radius: 6px; padding: 10px 12px; white-space: pre-wrap; word-break: break-word; border-left: 2px solid var(--border2); }
+.prompt-time { font-size: .64rem; color: var(--muted); margin-top: 8px; }
+
+.new-prompt { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+.prompt-add-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.del-btn { position: absolute; top: 10px; right: 10px; background: none; border: none; color: var(--muted); font-size: .8rem; cursor: pointer; opacity: 0; transition: all .2s; padding: 2px 7px; border-radius: 4px; font-family: var(--sans); }
+.del-btn:hover { color: var(--red); background: rgba(160,48,48,0.10); }
+
+/* Buttons */
+.btn { padding: 7px 18px; border-radius: 24px; font-family: var(--sans); font-size: .8rem; font-weight: 500; cursor: pointer; transition: all .2s; border: 1px solid var(--border2); background: transparent; color: var(--muted); }
+.btn:hover { color: var(--cream-dim); border-color: var(--border2); }
+.btn-primary { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
+.btn-primary:hover { background: var(--green); color: var(--bg); }
+.btn-sm { padding: 5px 14px; font-size: .75rem; }
+
+/* Toast */
+.toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(60px); background: var(--surface2); border: 1px solid var(--green); color: var(--green-lt); padding: 10px 22px; border-radius: 28px; font-size: .82rem; transition: transform .28s ease; z-index: 300; white-space: nowrap; pointer-events: none; }
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.empty-state { font-family: var(--serif); font-style: italic; font-size: .9rem; color: var(--muted); text-align: center; padding: 28px 0; }
+
+@keyframes up     { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse  { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
+</style>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <a href="index.html" class="back">← Hub</a>
+      <div class="logo">Traité <em>de Référence</em></div>
+    </div>
+    <div class="header-right">
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+    </div>
+  </header>
+
+  <!-- Avancement global -->
+  <div class="global-bar">
+    <div class="gbar-top">
+      <div>
+        <div class="gbar-pct" id="globalPct">0 %</div>
+        <div class="gbar-sub" id="globalSub">0 volumes validés sur 22</div>
+      </div>
+      <div class="gbar-legend">
+        <div class="leg"><div class="leg-dot" style="background:var(--s0t)"></div>À faire</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--s1t)"></div>Recherches</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--s2t)"></div>Rédaction</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--s3t)"></div>Révision</div>
+        <div class="leg"><div class="leg-dot" style="background:var(--s4t)"></div>Validé</div>
+      </div>
+    </div>
+    <div class="gbar-track"><div class="gbar-fill" id="globalFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- Frise chronologique -->
+  <div class="frise-section">
+    <div class="slabel">Frise des phases</div>
+    <div class="frise" id="frise"></div>
+  </div>
+
+  <!-- Volumes -->
+  <div class="vols-section">
+    <div class="slabel">Les 22 volumes</div>
+    <div class="vols-grid" id="volsGrid"></div>
+  </div>
+
+</div>
+
+<!-- Modal détail -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <button class="modal-close" onclick="closeModalDirect()">×</button>
+
+    <div class="modal-header">
+      <div class="modal-vol" id="mVol">—</div>
+      <div class="modal-title" id="mTitle">—</div>
+      <div class="modal-subtitle" id="mSub">—</div>
+    </div>
+
+    <!-- Statut -->
+    <div class="slabel">Statut</div>
+    <div class="status-row" id="statusRow"></div>
+
+    <div class="modal-grid">
+      <!-- Chapitres -->
+      <div>
+        <div class="slabel">Chapitres</div>
+        <div class="chapters" id="mChapters"></div>
+      </div>
+
+      <!-- Notes & sources -->
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="field-group">
+          <div class="field-label">Notes</div>
+          <textarea class="fta" id="mNotes" placeholder="Notes, idées, remarques sur ce volume…" oninput="saveField('notes')" rows="4"></textarea>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Sources</div>
+          <textarea class="fta" id="mSources" placeholder="Livres, podcasts, articles, liens…" oninput="saveField('sources')" rows="3"></textarea>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Questions ouvertes</div>
+          <textarea class="fta" id="mQuestions" placeholder="Ce qui n'est pas encore résolu…" oninput="saveField('questions')" rows="3"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Prompts Perplexity -->
+    <div class="prompts-section">
+      <div class="slabel">Prompts Perplexity</div>
+
+      <div class="new-prompt">
+        <div class="field-group">
+          <div class="field-label">Nouveau prompt</div>
+          <textarea class="fta" id="newPrompt" placeholder="Colle ou écris ton prompt ici…" rows="3"></textarea>
+        </div>
+        <div class="field-group">
+          <div class="field-label">Résultats</div>
+          <textarea class="fta" id="newResult" placeholder="Colle les résultats obtenus…" rows="4"></textarea>
+        </div>
+        <div class="prompt-add-row">
+          <button class="btn btn-primary btn-sm" onclick="addPrompt()">Enregistrer le prompt</button>
+        </div>
+      </div>
+
+      <div class="prompt-list" id="promptList"></div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Data ────────────────────────────────────────────────
+const VOLS = [
+  { n:'0',  title:'Préliminaire',           sub:'Le parti pris et la méthode',              special:'Gratuit',
+    ch:['Parti pris','Métrologie culinaire','Ratios universels','Lexique trilingue','Guide survie débutants'] },
+  { n:'1',  title:'Ce qui arrive quand on chauffe', sub:'Les bases concrètes avant la théorie',
+    ch:['Avant d\'allumer le feu','La poêle, le four, la braise','Ce qui se passe dans l\'eau','Saisir ou ne pas saisir','Pourquoi votre viande continue de cuire','Recettes pour comprendre'] },
+  { n:'2',  title:'Ce qui arrive quand on laisse le temps faire', sub:'Fermentations, maturations, transformations lentes',
+    ch:['Le sel, ami et ennemi','La fermentation lactique','Levures et champignons','Le temps long','Recettes qui prennent du temps'] },
+  { n:'3',  title:'Gastronomie végétarienne', sub:'L\'illusion lipidique',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','Le végétarisme dans le monde','Recettes'] },
+  { n:'4',  title:'Gastronomie végétale pure', sub:'L\'ingénierie des hydrocolloïdes',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La cuisine végétale dans le monde','Recettes'] },
+  { n:'5',  title:'Japon', sub:'La précision au service de la pureté',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La gastronomie japonaise','Recettes'] },
+  { n:'6',  title:'Chine', sub:'La maîtrise du feu et des textures',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La diversité régionale','Recettes'] },
+  { n:'7',  title:'Mexique', sub:'Nixtamalisation, piments, sauces complexes',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La street food mexicaine','Recettes'] },
+  { n:'8',  title:'Corée du Sud', sub:'L\'aigre-fort et la microbiologie',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','Le barbecue coréen','Recettes'] },
+  { n:'9',  title:'Thaïlande & Vietnam', sub:'L\'équilibre des forces',
+    ch:['Contexte (commun)','Piliers Thaïlande','Piliers Vietnam','Techniques thaïlandaises','Techniques vietnamiennes','Street food thaïlandaise','Street food vietnamienne','Recettes thaïlandaises','Recettes vietnamiennes'] },
+  { n:'10', title:'Danemark', sub:'L\'extraction sauvage et le froid',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','Nouvelle cuisine nordique','Recettes'] },
+  { n:'11', title:'France', sub:'L\'architecture et la codification',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La cuisine française par ses régions','Recettes'] },
+  { n:'12', title:'Italie', sub:'La science du produit et des farines',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','L\'art des pâtes','Recettes'] },
+  { n:'13', title:'Inde', sub:'Chimie des épices et fermentations tropicales',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La philosophie du repas indien','Recettes'] },
+  { n:'14', title:'Liban', sub:'L\'équilibre acide et l\'émulsion végétale',
+    ch:['Contexte et identité','Les piliers','Techniques emblématiques','La cuisine de rue libanaise','Recettes'] },
+  { n:'15', title:'Petit-déjeuner', sub:'Chronobiologie et énergie',
+    ch:['Vue d\'ensemble','Le bloc salé','Le bloc sucré','Focus techniques et culturels','Boissons du matin','Organisation et meal prep','Annexes'] },
+  { n:'16', title:'Pâtisserie', sub:'Du basique au gastronomique',
+    ch:['Les bases','L\'ingénierie des pâtes','Crèmes, mousses et appareils','Chocolat et confiserie','La pâtisserie du froid','Pâtisserie gastronomique','Desserts du monde','Annexes'] },
+  { n:'17', title:'Café', sub:'La scène actuelle, méthodes douces, cold brew',
+    ch:['Le café aujourd\'hui','Les méthodes douces','Cold brew et dérivés','L\'espresso','Annexes'] },
+  { n:'18', title:'Cocktails', sub:'Contexte, architecture et pratiques',
+    ch:['Contexte et histoire','Architecture du cocktail','Sirops, bases et préparations','Index des spiritueux','Techniques avancées','L\'ingénierie du mocktail','Annexes'] },
+  { n:'19', title:'Thé', sub:'Infusion, terroir, cérémonie (prisme chinois)',
+    ch:['Contexte et identité','De la feuille à la tasse','L\'art du Gong Fu Cha','Les autres méthodes','L\'eau et l\'infusion','Déguster, acheter, garder','Recettes et préparations','Thé et santé','Annexes'] },
+  { n:'20', title:'Vin nature', sub:'Le volume le plus personnel (300 000 car.)', special:'Priorité',
+    ch:['Le vin nature, c\'est quoi ?','À la vigne et au chai','Les grandes familles','Déguster, acheter, garder','Accords et cuisine','Panorama régional','Économie et chiffres','Annexes'] },
+  { n:'21', title:'Cannabis culinaire', sub:'Bonus confidentiel — jamais en ligne', special:'Confidentiel',
+    ch:['Pourquoi ce volume existe','Les bases','Fleur vs Hash','Techniques de roulage','Les infusions de base','Le dosage','Recettes','Guide du kiffe','Trucs entre potes','Petit glossaire'] },
+]
+
+const PHASES = [
+  { num:'0', name:'Fondations',     dates:'En cours',         vols:'Bibles, structures, guides',      status:'done' },
+  { num:'1', name:'Volume 20',      dates:'6 semaines',        vols:'Vin nature',                       status:'active' },
+  { num:'2', name:'Volume 1',       dates:'3 semaines',        vols:'Ce qui chauffe',                   status:'future' },
+  { num:'3', name:'Volume 2',       dates:'3 semaines',        vols:'Le temps long',                    status:'future' },
+  { num:'4', name:'Géographiques',  dates:'Mai – sept.',       vols:'Vol. 5 à 14',                      status:'future' },
+  { num:'5', name:'Thématiques',    dates:'Oct. – déc.',       vols:'Vol. 3, 4, 15 à 19',               status:'future' },
+  { num:'6', name:'Cannabis + révision', dates:'Jan. 2027',   vols:'Vol. 21 + relecture globale',      status:'future' },
+]
+
+const STATUS_LABELS = ['À faire','Recherches','Rédaction','Révision','Validé']
+const STATUS_COLORS = ['var(--s0t)','var(--s1t)','var(--s2t)','var(--s3t)','var(--s4t)']
+const STATUS_BG     = ['var(--s0)','var(--s1)','var(--s2)','var(--s3)','var(--s4)']
+
+// ── Storage ─────────────────────────────────────────────
+const S = {
+  get: k => { try { return JSON.parse(localStorage.getItem('tv_tr_' + k)) } catch { return null } },
+  set: (k, v) => localStorage.setItem('tv_tr_' + k, JSON.stringify(v))
+}
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+const fmtShort = iso => {
+  const d = new Date(iso)
+  return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}) + ' ' +
+         d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
+}
+
+function getVol(n)     { return S.get('vol_' + n) || { status: 0, chapters: {}, notes: '', sources: '', questions: '' } }
+function saveVol(n, v) { S.set('vol_' + n, v) }
+function getPrompts(n)     { return S.get('prompts_' + n) || [] }
+function savePrompts(n, p) { S.set('prompts_' + n, p) }
+
+// ── Clock ────────────────────────────────────────────────
+function tick() {
+  const n = new Date()
+  document.getElementById('clock').textContent =
+    String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
+  document.getElementById('date-disp').textContent =
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
+}
+tick(); setInterval(tick, 10000)
+
+function toast(msg) {
+  const el = document.getElementById('toast')
+  el.textContent = msg
+  el.classList.add('show')
+  setTimeout(() => el.classList.remove('show'), 2400)
+}
+
+// ── Global progress ──────────────────────────────────────
+function updateGlobal() {
+  let total = 0, score = 0
+  VOLS.forEach(v => {
+    const d = getVol(v.n)
+    score += d.status
+    total += 4 // max status = 4
+  })
+  const pct = Math.round((score / total) * 100)
+  const validated = VOLS.filter(v => getVol(v.n).status === 4).length
+  document.getElementById('globalPct').textContent  = pct + ' %'
+  document.getElementById('globalSub').textContent  = validated + ' volumes validés sur 22'
+  document.getElementById('globalFill').style.width = pct + '%'
+
+  // Sync hub
+  try {
+    const hubVols = {}
+    VOLS.forEach(v => {
+      const s = getVol(v.n).status
+      hubVols[v.n] = s === 4 ? 'done' : s > 0 ? 'wip' : 'todo'
+    })
+    localStorage.setItem('tv_traite_vols', JSON.stringify(hubVols))
+  } catch(e) {}
+}
+
+// ── Frise ────────────────────────────────────────────────
+function buildFrise() {
+  const el = document.getElementById('frise')
+  el.innerHTML = PHASES.map(p => `
+    <div class="frise-item ${p.status}">
+      <div class="frise-num">Phase ${p.num}</div>
+      <div class="frise-name">${p.name}</div>
+      <div class="frise-dates">${p.dates}</div>
+      <div class="frise-vol">${p.vols}</div>
+    </div>
+  `).join('')
+}
+
+// ── Volumes grid ─────────────────────────────────────────
+function buildVols() {
+  const el = document.getElementById('volsGrid')
+  el.innerHTML = VOLS.map(v => {
+    const d       = getVol(v.n)
+    const s       = d.status
+    const chDone  = Object.values(d.chapters).filter(x => x === 2).length
+    const chWip   = Object.values(d.chapters).filter(x => x === 1).length
+    const chTotal = v.ch.length
+    const pct     = chTotal ? Math.round(((chDone + chWip * .5) / chTotal) * 100) : 0
+    return `
+      <div class="vol-card" onclick="openVol('${v.n}')">
+        ${v.special ? `<div class="vol-badge">${v.special}</div>` : ''}
+        <div class="vol-num">Volume ${v.n}</div>
+        <div class="vol-title">${v.title}</div>
+        <div class="vol-subtitle">${v.sub}</div>
+        <div class="vol-status" style="background:${STATUS_BG[s]};color:${STATUS_COLORS[s]};border:1px solid ${STATUS_COLORS[s]}50">${STATUS_LABELS[s]}</div>
+        <div class="vol-progress">
+          <div class="vol-progress-fill" style="width:${pct}%;background:${STATUS_COLORS[s]}"></div>
+        </div>
+      </div>
+    `
+  }).join('')
+}
+
+// ── Modal ────────────────────────────────────────────────
+let currentVol = null
+
+function openVol(n) {
+  currentVol = n
+  const v   = VOLS.find(x => x.n === n)
+  const d   = getVol(n)
+
+  document.getElementById('mVol').textContent   = 'Volume ' + n
+  document.getElementById('mTitle').textContent  = v.title
+  document.getElementById('mSub').textContent    = v.sub
+  document.getElementById('mNotes').value        = d.notes     || ''
+  document.getElementById('mSources').value      = d.sources   || ''
+  document.getElementById('mQuestions').value    = d.questions || ''
+
+  // Statut buttons
+  const sr = document.getElementById('statusRow')
+  sr.innerHTML = STATUS_LABELS.map((lbl, i) => `
+    <button class="s-btn ${d.status === i ? 'on' : ''}" data-s="${i}" onclick="setStatus(${i})">${lbl}</button>
+  `).join('')
+
+  // Chapitres
+  const chEl = document.getElementById('mChapters')
+  chEl.innerHTML = v.ch.map((ch, i) => {
+    const cs = d.chapters[i] || 0
+    return `
+      <div class="chapter-row" onclick="cycleChapter('${n}', ${i})">
+        <span class="ch-num">Ch. ${i + 1}</span>
+        <span class="ch-title">${ch}</span>
+        <span class="ch-status ${cs === 2 ? 'done' : cs === 1 ? 'wip' : ''}"></span>
+      </div>
+    `
+  }).join('')
+
+  renderPrompts(n)
+  document.getElementById('overlay').classList.add('open')
+  document.body.style.overflow = 'hidden'
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('overlay')) closeModalDirect()
+}
+function closeModalDirect() {
+  document.getElementById('overlay').classList.remove('open')
+  document.body.style.overflow = ''
+  buildVols()
+  updateGlobal()
+}
+
+function setStatus(s) {
+  const d = getVol(currentVol)
+  d.status = s
+  saveVol(currentVol, d)
+  document.querySelectorAll('.s-btn').forEach((b, i) => {
+    b.classList.toggle('on', i === s)
+  })
+}
+
+function cycleChapter(n, i) {
+  const d = getVol(n)
+  const c = d.chapters[i] || 0
+  d.chapters[i] = c === 0 ? 1 : c === 1 ? 2 : 0
+  saveVol(n, d)
+  const rows = document.querySelectorAll('.chapter-row')
+  const dot  = rows[i].querySelector('.ch-status')
+  dot.className = 'ch-status' + (d.chapters[i] === 2 ? ' done' : d.chapters[i] === 1 ? ' wip' : '')
+}
+
+function saveField(field) {
+  const d = getVol(currentVol)
+  d[field] = document.getElementById('m' + field.charAt(0).toUpperCase() + field.slice(1)).value
+  saveVol(currentVol, d)
+}
+
+// ── Prompts ──────────────────────────────────────────────
+function addPrompt() {
+  const prompt = document.getElementById('newPrompt').value.trim()
+  if (!prompt) return
+  const result = document.getElementById('newResult').value.trim()
+  const prompts = getPrompts(currentVol)
+  prompts.unshift({ id: Date.now(), prompt, result, time: new Date().toISOString() })
+  savePrompts(currentVol, prompts)
+  document.getElementById('newPrompt').value = ''
+  document.getElementById('newResult').value = ''
+  renderPrompts(currentVol)
+  toast('Prompt enregistré')
+}
+
+function delPrompt(n, id) {
+  savePrompts(n, getPrompts(n).filter(p => p.id !== id))
+  renderPrompts(n)
+}
+
+function renderPrompts(n) {
+  const prompts = getPrompts(n)
+  const el      = document.getElementById('promptList')
+  if (!prompts.length) {
+    el.innerHTML = '<div class="empty-state">Aucun prompt pour ce volume.</div>'
+    return
+  }
+  el.innerHTML = prompts.map(p => `
+    <div class="prompt-item">
+      <button class="del-btn" onclick="delPrompt('${n}', ${p.id})">×</button>
+      <div class="prompt-label">Prompt Perplexity</div>
+      <div class="prompt-text">${esc(p.prompt)}</div>
+      ${p.result ? `<div class="prompt-result">${esc(p.result)}</div>` : ''}
+      <div class="prompt-time">${fmtShort(p.time)}</div>
+    </div>
+  `).join('')
+}
+
+// ── Init ─────────────────────────────────────────────────
+buildFrise()
+buildVols()
+updateGlobal()
+</script>
+</body>
+</html>
