@@ -481,5 +481,34 @@ function closeModalDirect() { document.getElementById('overlay').classList.remov
 // ── Init ───────────────────────────────────────────────────
 renderCat('films')
 </script>
+
+<script src="firebase-sync.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  TV_DB.showStatus()
+
+  // Sync initiale Firebase → localStorage → re-render
+  TV_DB.syncFrom('tv_cu_', () => {
+    try { renderCat(currentCat || 'films') } catch(e) { console.warn('rerender:', e) }
+  })
+})
+
+// Override de localStorage.setItem pour cette page
+// Toute écriture avec le préfixe de cette page est aussi envoyée à Firebase
+;(function() {
+  const _orig = localStorage.setItem.bind(localStorage)
+  localStorage.setItem = function(key, value) {
+    _orig(key, value)
+    if (key.startsWith('tv_cu_')) {
+      try {
+        TV_DB.set(key, JSON.parse(value))
+      } catch(e) {
+        TV_DB.set(key, value)
+      }
+    }
+  }
+})()
+</script>
+
 </body>
 </html>

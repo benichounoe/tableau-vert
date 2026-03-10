@@ -1184,5 +1184,24 @@ init()
 <script>
 if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
 </script>
+
+<script src="firebase-sync.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  TV_DB.showStatus()
+  TV_DB.syncFrom('tv_', () => {
+    try { renderNotes(); renderVolumes() } catch(e) {}
+  })
+})
+;(function() {
+  const _orig = localStorage.setItem.bind(localStorage)
+  localStorage.setItem = function(key, value) {
+    _orig(key, value)
+    if (key.startsWith('tv_')) {
+      try { TV_DB.set(key, JSON.parse(value)) } catch(e) { TV_DB.set(key, value) }
+    }
+  }
+})()
+</script>
 </body>
 </html>
