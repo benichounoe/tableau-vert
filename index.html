@@ -2,922 +2,780 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<title>Tableau Vert</title>
-<style>
-/* ── Reset ──────────────────────────────────────────── */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-button, input, textarea, label { font-family: inherit; }
-
-/* ── Root tokens ─────────────────────────────────────── */
+<title>Tableau Vert</title><style>
 :root {
-  --fond-a:      #D8E8D4;
-  --fond-b:      #B8D0B4;
-  --card-bg:     rgba(255,255,255,0.45);
-  --card-border: rgba(255,255,255,0.65);
-  --text:        #1A2E18;
-  --muted:       #5A7858;
-  --accent:      #2E6040;
-  --bois:        #7A5030;
-  --bois-lt:     #B07840;
-  --shadow:      rgba(30,70,30,0.12);
-  --shadow-lg:   rgba(30,70,30,0.18);
-  --r:           15px;
-  --nav-h:       68px;
-  --serif:       Georgia, 'Times New Roman', serif;
-  --sans:        system-ui, -apple-system, 'Segoe UI', Helvetica, sans-serif;
+  --bg:        #07100a;
+  --bg2:       #0d1810;
+  --surface:   #122018;
+  --surface2:  #182e20;
+  --border:    #1e3828;
+  --border2:   #2a4a36;
+  --green:     #3a7050;
+  --green-lt:  #4e9468;
+  --green-dim: #162e1e;
+  --cream:     #e4dcc8;
+  --cream-dim: #a89878;
+  --muted:     #5a7262;
+  --ocre:      #b8823a;
+  --ocre-dim:  #3a2808;
+  --blue:      #4a6e9a;
+  --purple:    #7a5490;
+  --red:       #b04040;
+  --serif: 'Cormorant Garamond', Georgia, serif;
+  --sans:  'DM Sans', sans-serif;
+  --r: 14px;
 }
 
-/* ── Base ────────────────────────────────────────────── */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
 html, body {
-  height: 100%;
-  overflow: hidden;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--cream);
   font-family: var(--sans);
   font-size: 16px;
-  line-height: 1.6;
-  color: var(--text);
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
-  -webkit-tap-highlight-color: transparent;
-}
-body {
-  background: linear-gradient(160deg, var(--fond-a) 0%, var(--fond-b) 100%);
-  background-attachment: fixed;
 }
 
-/* ── App shell ───────────────────────────────────────── */
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  height: 100dvh;
-  max-width: 600px;
+/* ── Layout ─────────────────────────────────── */
+
+.wrap {
+  max-width: 1280px;
   margin: 0 auto;
-  position: relative;
-  overflow: hidden;
+  padding: 48px 48px 72px;
+  display: grid;
+  grid-template-columns: 360px 1fr;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 40px 48px;
 }
 
-/* ── App header ──────────────────────────────────────── */
-.app-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px 8px;
-  flex-shrink: 0;
-  background: linear-gradient(to bottom, var(--fond-a) 60%, transparent);
-  position: relative;
-  z-index: 10;
+@media (max-width: 1100px) {
+  .wrap {
+    grid-template-columns: 1fr;
+    padding: 36px 32px 72px;
+    gap: 32px;
+  }
 }
+
+@media (max-width: 680px) {
+  .wrap { padding: 28px 20px 80px; gap: 28px; }
+}
+
+/* ── Header ─────────────────────────────────── */
+
+.header {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+  animation: up .6s ease both;
+}
+
 .logo {
   font-family: var(--serif);
-  font-size: 1.4rem;
-  font-weight: normal;
+  font-size: 2.6rem;
+  font-weight: 500;
   letter-spacing: .01em;
   line-height: 1;
-  color: var(--text);
 }
-.logo em { font-style: italic; color: var(--accent); }
-.header-right { display: flex; align-items: center; gap: 10px; }
-.header-time { text-align: right; }
+.logo em { font-style: italic; color: var(--green-lt); font-weight: 400; }
+
+.tagline {
+  margin-top: 6px;
+  font-size: .82rem;
+  color: var(--muted);
+  font-weight: 400;
+  letter-spacing: .02em;
+}
+
+.header-right { text-align: right; }
+
 #clock {
   font-family: var(--serif);
-  font-size: .95rem;
-  color: var(--text);
+  font-size: 2.8rem;
+  font-weight: 500;
   line-height: 1;
+  color: var(--cream);
 }
+
 #date-disp {
-  font-size: .68rem;
+  margin-top: 5px;
+  font-size: .8rem;
   color: var(--muted);
-  margin-top: 2px;
+  font-weight: 400;
 }
-.theme-btn {
-  width: 26px; height: 26px;
-  border-radius: 50%;
-  border: 2px solid rgba(255,255,255,0.75);
-  cursor: pointer;
-  background: linear-gradient(135deg, var(--accent) 0%, var(--bois) 100%);
-  box-shadow: 0 2px 8px var(--shadow);
-  flex-shrink: 0;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-.theme-btn:hover { transform: scale(1.1); box-shadow: 0 4px 14px var(--shadow-lg); }
 
-/* ── Views ───────────────────────────────────────────── */
-.view {
-  display: none;
-  flex: 1;
-  overflow-y: auto;
-  padding: 2px 16px 12px;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(90,120,88,0.25) transparent;
-}
-.view::-webkit-scrollbar { width: 3px; }
-.view::-webkit-scrollbar-thumb { background: rgba(90,120,88,0.25); border-radius: 2px; }
-.view.active { display: block; animation: up .18s ease both; }
+/* ── Section label ──────────────────────────── */
 
-/* ── Section label ───────────────────────────────────── */
 .slabel {
   font-family: var(--serif);
-  font-size: .68rem;
-  letter-spacing: .1em;
+  font-size: .78rem;
   color: var(--muted);
-  text-transform: uppercase;
-  margin: 16px 0 9px;
+  letter-spacing: .12em;
+  margin-bottom: 16px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 14px;
+  font-weight: 500;
 }
 .slabel::after {
   content: '';
   flex: 1;
   height: 1px;
-  background: rgba(90,120,88,0.22);
+  background: var(--border);
 }
 
-/* ── Glass card ──────────────────────────────────────── */
-.card {
-  background: var(--card-bg);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--card-border);
+/* ── Note rapide ────────────────────────────── */
+
+.quick { grid-column: 1 / -1; animation: up .5s .08s ease both; }
+
+.note-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--r);
-  padding: 15px 17px;
-  box-shadow: 0 4px 22px var(--shadow);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
-.card + .card { margin-top: 10px; }
 
-/* ── Note rapide ─────────────────────────────────────── */
 textarea.ni {
-  width: 100%;
-  min-height: 68px;
   background: transparent;
   border: none;
   outline: none;
-  color: var(--text);
+  color: var(--cream);
   font-family: var(--sans);
-  font-size: .92rem;
+  font-size: 1rem;
+  font-weight: 400;
   resize: none;
+  width: 100%;
+  min-height: 64px;
   line-height: 1.6;
 }
 textarea.ni::placeholder { color: var(--muted); }
+
 .note-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid rgba(90,120,88,0.15);
   flex-wrap: wrap;
+  gap: 10px;
 }
-.tags { display: flex; gap: 5px; flex-wrap: wrap; }
+
+.tags { display: flex; gap: 8px; flex-wrap: wrap; }
+
 .tag {
-  padding: 3px 11px;
-  border-radius: 18px;
-  border: 1px solid rgba(90,120,88,0.28);
+  padding: 5px 14px;
+  border-radius: 24px;
+  border: 1px solid var(--border2);
   background: transparent;
   color: var(--muted);
-  font-size: .72rem;
+  font-size: .8rem;
+  font-weight: 400;
   cursor: pointer;
-  transition: all .15s ease;
+  font-family: var(--sans);
+  transition: all .2s;
 }
-.tag:hover { border-color: var(--accent); color: var(--accent); }
-.tag.on { background: var(--accent); color: white; border-color: var(--accent); }
-.note-actions { display: flex; gap: 7px; align-items: center; }
+.tag:hover { color: var(--cream-dim); border-color: var(--border2); }
+.tag.on[data-tag="traité"]       { background: var(--green-dim);  border-color: var(--green);  color: var(--green-lt); }
+.tag.on[data-tag="tableau-vert"] { background: #151e30;           border-color: var(--blue);   color: #7aaad8; }
+.tag.on[data-tag="vin"]          { background: var(--ocre-dim);   border-color: var(--ocre);   color: #d8a060; }
+.tag.on[data-tag="perso"]        { background: #1e1428;           border-color: var(--purple); color: #a87ec8; }
+
+.note-actions { display: flex; gap: 10px; align-items: center; }
+
 .voice-status {
-  font-size: .7rem;
-  color: #a03030;
+  font-size: .78rem;
+  color: var(--red);
   display: none;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  font-weight: 400;
 }
 .voice-status.on { display: flex; }
-.vdot { width: 5px; height: 5px; border-radius: 50%; background: #a03030; animation: pulse 1.2s infinite; }
+.vdot { width: 6px; height: 6px; border-radius: 50%; background: var(--red); animation: pulse 1.2s infinite; }
+
 .btn-mic {
-  padding: 4px 13px;
+  padding: 6px 16px;
   background: transparent;
-  border: 1px solid rgba(90,120,88,0.3);
-  border-radius: 18px;
+  border: 1px solid var(--border2);
+  border-radius: 24px;
   color: var(--muted);
-  font-size: .72rem;
+  font-size: .8rem;
+  font-family: var(--sans);
+  font-weight: 400;
   cursor: pointer;
-  transition: all .15s ease;
+  transition: all .2s;
 }
-.btn-mic:hover { border-color: var(--accent); color: var(--accent); }
-.btn-mic.on { border-color: #a03030; color: #a03030; }
+.btn-mic:hover { border-color: var(--green); color: var(--green-lt); }
+.btn-mic.on { border-color: var(--red); color: var(--red); background: #1e0808; }
+
 .btn-save {
-  padding: 4px 16px;
-  background: var(--accent);
-  border: none;
-  border-radius: 18px;
-  color: white;
-  font-size: .72rem;
+  padding: 6px 22px;
+  background: var(--green-dim);
+  border: 1px solid var(--green);
+  border-radius: 24px;
+  color: var(--green-lt);
+  font-size: .8rem;
+  font-family: var(--sans);
   font-weight: 500;
   cursor: pointer;
-  transition: background .15s ease;
+  transition: all .2s;
 }
-.btn-save:hover { background: #244f33; }
+.btn-save:hover { background: var(--green); color: var(--bg); }
 
-/* ── Accordéon ───────────────────────────────────────── */
-.accord {
-  background: var(--card-bg);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--card-border);
+/* ── Apps ───────────────────────────────────── */
+
+.apps { grid-column: 1 / -1; animation: up .5s .15s ease both; }
+
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(9, 1fr);
+  gap: 12px;
+}
+
+@media (max-width: 1100px) { .apps-grid { grid-template-columns: repeat(5, 1fr); } }
+@media (max-width: 500px)  { .apps-grid { grid-template-columns: repeat(3, 1fr); } }
+
+.acard {
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-radius: var(--r);
-  box-shadow: 0 4px 22px var(--shadow);
-  margin-top: 8px;
-  overflow: hidden;
-}
-.accord-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 17px;
-  cursor: pointer;
-  user-select: none;
-  transition: background .15s ease;
-}
-.accord-head:hover { background: rgba(46,96,64,0.05); }
-.accord-title { font-size: .85rem; font-weight: 500; color: var(--text); }
-.accord-caret {
-  width: 14px; height: 14px;
-  color: var(--muted);
-  transition: transform .2s ease;
-  flex-shrink: 0;
-}
-.accord.open .accord-caret { transform: rotate(180deg); }
-.accord-body { display: none; padding: 0 17px 15px; }
-.accord.open .accord-body { display: block; }
-
-/* Mood */
-.mood-row { display: flex; gap: 5px; }
-.mbtn {
-  flex: 1;
-  padding: 9px 3px 7px;
-  background: transparent;
-  border: 1px solid rgba(90,120,88,0.22);
-  border-radius: 9px;
-  color: var(--muted);
-  font-size: .66rem;
-  cursor: pointer;
-  transition: all .15s ease;
+  padding: 22px 12px 18px;
+  text-decoration: none;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  gap: 10px;
+  transition: all .22s;
+  position: relative;
+}
+.acard:hover {
+  border-color: var(--green);
+  background: var(--surface2);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 28px rgba(0,0,0,.5);
+}
+
+.acard-label {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--cream-dim);
+  text-align: center;
+  line-height: 1.2;
+}
+.acard:hover .acard-label { color: var(--cream); }
+
+.acard-sub {
+  font-size: .7rem;
+  color: var(--muted);
+  text-align: center;
+  font-weight: 400;
+}
+
+.dot-new {
+  position: absolute;
+  top: 10px; right: 10px;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--green-lt);
+}
+
+/* ── Left col ───────────────────────────────── */
+
+.col-left {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  animation: up .5s .22s ease both;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 22px;
+}
+
+/* Météo */
+.mood-row { display: flex; gap: 8px; margin-top: 4px; }
+
+.mbtn {
+  flex: 1;
+  padding: 12px 6px 10px;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: .78rem;
+  font-family: var(--sans);
+  font-weight: 400;
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   line-height: 1;
 }
-.mbtn .mi { font-family: var(--serif); font-size: .88rem; color: var(--accent); }
-.mbtn:hover, .mbtn.on {
-  background: rgba(46,96,64,0.09);
-  border-color: var(--accent);
-  color: var(--text);
+.mbtn .mi {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--green-lt);
 }
-.mbtn.on .mi { color: var(--accent); }
+.mbtn:hover, .mbtn.on {
+  background: var(--surface2);
+  border-color: var(--border2);
+  color: var(--cream-dim);
+}
+.mbtn.on .mi { color: var(--cream); }
 
 /* Focus */
 .focus-in {
-  display: block; width: 100%;
-  background: transparent; border: none;
-  border-bottom: 1px solid rgba(90,120,88,0.28);
-  outline: none; color: var(--text);
-  font-family: var(--serif); font-size: .98rem;
-  font-style: italic; padding: 7px 0;
-  transition: border-color .15s;
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  outline: none;
+  color: var(--cream);
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-style: italic;
+  font-weight: 400;
+  padding: 8px 0;
+  margin-top: 10px;
+  transition: border-color .2s;
 }
-.focus-in:focus { border-bottom-color: var(--accent); }
+.focus-in:focus { border-bottom-color: var(--border2); }
 .focus-in::placeholder { color: var(--muted); font-style: italic; }
 
 /* Trois choses */
-.three { list-style: none; display: flex; flex-direction: column; gap: 9px; }
-.ti { display: flex; align-items: center; gap: 9px; }
-.tnum { font-family: var(--serif); font-size: .88rem; color: var(--accent); min-width: 16px; opacity: .65; }
-.tinput {
-  flex: 1; background: transparent;
-  border: none; border-bottom: 1px solid transparent;
-  outline: none; color: var(--text);
-  font-size: .86rem; padding: 2px 0;
-  transition: border-color .15s;
+.three { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+
+.ti { display: flex; align-items: center; gap: 12px; }
+
+.tnum {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--green-lt);
+  min-width: 20px;
+  opacity: .7;
 }
-.tinput:focus { border-bottom-color: rgba(90,120,88,0.28); }
+
+.tinput {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  outline: none;
+  color: var(--cream);
+  font-family: var(--sans);
+  font-size: .9rem;
+  font-weight: 400;
+  padding: 3px 0;
+  transition: border-color .2s;
+}
+.tinput:focus { border-bottom-color: var(--border); }
 .tinput::placeholder { color: var(--muted); }
 
-/* ── Apps grid ───────────────────────────────────────── */
-.apps-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 9px;
-}
-.acard {
-  background: var(--card-bg);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--r);
-  padding: 16px 8px 12px;
-  text-decoration: none;
+/* ── Right col ──────────────────────────────── */
+
+.col-right {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  box-shadow: 0 3px 14px var(--shadow);
-  transition: all .15s ease;
-  position: relative;
+  gap: 28px;
+  animation: up .5s .28s ease both;
 }
-.acard:hover, .acard:active {
-  border-color: rgba(46,96,64,0.42);
-  transform: translateY(-2px);
-  box-shadow: 0 7px 22px var(--shadow-lg);
-}
-.acard-label { font-family: var(--serif); font-size: .9rem; color: var(--text); text-align: center; }
-.acard-sub { font-size: .62rem; color: var(--muted); text-align: center; }
-.dot-new { position: absolute; top: 7px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 
-/* ── Notes list ──────────────────────────────────────── */
+/* Traité */
+.prog-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 12px 0 8px;
+}
+.prog-lbl { font-size: .84rem; color: var(--cream-dim); font-weight: 400; }
+.prog-pct { font-family: var(--serif); font-size: 1.2rem; font-weight: 600; color: var(--green-lt); }
+
+.prog-track {
+  height: 3px;
+  background: var(--surface2);
+  border-radius: 2px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.prog-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-dim), var(--green-lt));
+  border-radius: 2px;
+  transition: width .7s ease;
+}
+
+.vol-grid {
+  display: grid;
+  grid-template-columns: repeat(11, 1fr);
+  gap: 4px;
+}
+
+.vd {
+  aspect-ratio: 1;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--bg2);
+  cursor: pointer;
+  transition: all .2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .52rem;
+  font-weight: 500;
+  color: var(--muted);
+  font-family: var(--sans);
+}
+.vd:hover { border-color: var(--border2); transform: scale(1.12); z-index: 1; }
+.vd.done { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
+.vd.wip  { background: var(--ocre-dim);  border-color: var(--ocre); color: #d8a060; }
+
+/* Notes récentes */
 .nlist {
-  display: flex; flex-direction: column; gap: 7px;
-  max-height: 260px; overflow-y: auto;
-  scrollbar-width: thin; scrollbar-color: rgba(90,120,88,0.2) transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 6px;
+  max-height: 300px;
+  overflow-y: auto;
 }
 .nlist::-webkit-scrollbar { width: 3px; }
-.nlist::-webkit-scrollbar-thumb { background: rgba(90,120,88,0.2); border-radius: 2px; }
+.nlist::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
 .nitem {
-  padding: 9px 12px;
-  background: rgba(255,255,255,0.32);
-  border-radius: 9px;
-  border-left: 2px solid var(--accent);
-  transition: background .15s;
+  padding: 11px 14px;
+  background: var(--bg2);
+  border-radius: 10px;
+  border-left: 2px solid var(--border);
+  transition: all .2s;
+  cursor: default;
 }
-.nitem:hover { background: rgba(255,255,255,0.52); }
-.n-tag  { font-size: .62rem; font-weight: 500; margin-bottom: 2px; }
-.n-txt  { font-size: .8rem; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.n-time { font-size: .6rem; color: var(--muted); margin-top: 2px; }
+.nitem:hover { background: var(--surface2); }
+
+.n-tag  { font-size: .68rem; font-weight: 500; margin-bottom: 3px; }
+.n-txt  { font-size: .86rem; color: var(--cream-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.n-time { font-size: .66rem; color: var(--muted); margin-top: 4px; }
+
 .empty-state {
-  font-family: var(--serif); font-size: .85rem; font-style: italic;
-  color: var(--muted); text-align: center; padding: 22px 0;
+  font-family: var(--serif);
+  font-size: .9rem;
+  font-style: italic;
+  color: var(--muted);
+  text-align: center;
+  padding: 28px 0;
 }
 
-/* ── View header ─────────────────────────────────────── */
-.view-header {
-  font-family: var(--serif); font-size: 1.2rem;
-  color: var(--text); padding: 16px 0 10px;
-  border-bottom: 1px solid rgba(90,120,88,0.18);
-  margin-bottom: 2px;
-}
-.view-header em { font-style: italic; color: var(--accent); }
+/* ── Footer ─────────────────────────────────── */
 
-/* ── Traité ──────────────────────────────────────────── */
-.prog-row { display: flex; justify-content: space-between; align-items: baseline; margin: 6px 0 5px; }
-.prog-lbl { font-size: .8rem; color: var(--muted); }
-.prog-pct { font-family: var(--serif); font-size: 1.25rem; color: var(--accent); }
-.prog-track { height: 3px; background: rgba(90,120,88,0.18); border-radius: 2px; overflow: hidden; margin-bottom: 14px; }
-.prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--bois-lt)); border-radius: 2px; transition: width .7s ease; }
-.vol-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 4px; }
-.vd {
-  aspect-ratio: 1; border-radius: 4px;
-  border: 1px solid rgba(90,120,88,0.22);
-  background: rgba(255,255,255,0.28);
-  cursor: pointer; transition: all .15s ease;
-  display: flex; align-items: center; justify-content: center;
-  font-size: .46rem; font-weight: 500; color: var(--muted);
-}
-.vd:hover { border-color: var(--accent); transform: scale(1.14); z-index: 1; }
-.vd.done { background: rgba(46,96,64,0.18); border-color: var(--accent); color: var(--accent); }
-.vd.wip  { background: rgba(176,120,64,0.14); border-color: var(--bois); color: var(--bois); }
-.vol-legend { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
-.leg { display: flex; align-items: center; gap: 5px; font-size: .65rem; color: var(--muted); }
-.leg-dot { width: 8px; height: 8px; border-radius: 3px; flex-shrink: 0; }
-
-/* ── Link button ─────────────────────────────────────── */
-.open-full {
-  display: inline-block; margin-top: 14px;
-  padding: 7px 18px;
-  border: 1px solid rgba(46,96,64,0.32);
-  border-radius: 18px; color: var(--accent);
-  text-decoration: none; font-size: .76rem;
-  background: rgba(255,255,255,0.38);
-  transition: all .15s ease;
-}
-.open-full:hover { background: rgba(255,255,255,0.6); border-color: var(--accent); }
-
-/* ── Experts ─────────────────────────────────────────── */
-.contact-item {
-  display: flex; align-items: center; gap: 11px;
-  padding: 9px 13px;
-  background: rgba(255,255,255,0.32);
-  border-radius: 10px;
-  border: 1px solid var(--card-border);
-  margin-bottom: 7px; transition: background .15s;
-}
-.contact-item:hover { background: rgba(255,255,255,0.52); }
-.contact-initials {
-  width: 32px; height: 32px; border-radius: 50%;
-  background: linear-gradient(135deg, var(--accent), var(--bois));
-  color: white; font-family: var(--serif); font-size: .76rem;
-  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.contact-name { font-size: .85rem; color: var(--text); font-weight: 500; }
-.contact-meta { font-size: .7rem; color: var(--muted); }
-
-/* ── Vin fiches ──────────────────────────────────────── */
-.fiche-mini {
-  padding: 11px 13px;
-  background: rgba(255,255,255,0.32);
-  border-radius: 10px;
-  border: 1px solid var(--card-border);
-  margin-bottom: 7px; transition: background .15s;
-}
-.fiche-mini:hover { background: rgba(255,255,255,0.52); }
-.fm-top { display: flex; justify-content: space-between; align-items: flex-start; }
-.fm-vigneron { font-size: .85rem; font-weight: 500; color: var(--text); }
-.fm-note { font-size: .76rem; color: var(--bois); }
-.fm-cuvee { font-size: .75rem; color: var(--muted); margin-top: 2px; }
-.fm-tags { display: flex; gap: 4px; margin-top: 5px; flex-wrap: wrap; }
-.fm-tag { padding: 2px 7px; border-radius: 8px; font-size: .6rem; background: rgba(46,96,64,0.09); color: var(--accent); border: 1px solid rgba(46,96,64,0.18); }
-
-/* ── Perso grid ──────────────────────────────────────── */
-.perso-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-.perso-card {
-  background: var(--card-bg);
-  backdrop-filter: blur(16px) saturate(1.4);
-  -webkit-backdrop-filter: blur(16px) saturate(1.4);
-  border: 1px solid var(--card-border);
-  border-radius: var(--r); padding: 14px 13px;
-  text-decoration: none;
-  box-shadow: 0 3px 14px var(--shadow);
-  transition: all .15s ease; display: block;
-}
-.perso-card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px var(--shadow-lg); border-color: rgba(46,96,64,0.38); }
-.pc-title { font-family: var(--serif); font-size: .95rem; color: var(--text); }
-.pc-sub { font-size: .68rem; color: var(--muted); margin-top: 3px; }
-.pc-count { font-family: var(--serif); font-size: 1.3rem; color: var(--accent); margin-top: 8px; }
-
-/* ── Bottom nav ──────────────────────────────────────── */
-.bottom-nav {
+.footer {
+  grid-column: 1 / -1;
   display: flex;
-  height: var(--nav-h);
-  flex-shrink: 0;
-  background: rgba(255,255,255,0.58);
-  backdrop-filter: blur(22px) saturate(1.6);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
-  border-top: 1px solid rgba(255,255,255,0.72);
-  box-shadow: 0 -3px 18px rgba(30,70,30,0.07);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+  animation: up .5s .35s ease both;
 }
-.tab {
-  flex: 1; display: flex; flex-direction: column;
-  align-items: center; justify-content: center; gap: 2px;
-  background: transparent; border: none; cursor: pointer;
-  color: var(--muted); font-size: .6rem; font-weight: 500;
-  letter-spacing: .04em; padding: 7px 3px;
-  transition: color .15s ease; position: relative;
-}
-.tab-dot {
-  width: 20px; height: 3px; border-radius: 2px;
-  background: transparent; margin-bottom: 2px;
-  transition: background .15s ease, width .15s ease;
-}
-.tab.active { color: var(--accent); }
-.tab.active .tab-dot {
-  background: linear-gradient(90deg, var(--accent), var(--bois-lt));
-  width: 28px;
-}
-.tab:hover:not(.active) { color: var(--text); }
 
-/* ── Toast ───────────────────────────────────────────── */
+.flink {
+  font-size: .78rem;
+  color: var(--muted);
+  text-decoration: none;
+  padding: 4px 12px;
+  border-radius: 24px;
+  border: 1px solid transparent;
+  font-weight: 400;
+  transition: all .2s;
+}
+.flink:hover { border-color: var(--border); color: var(--cream-dim); }
+.fsep { color: var(--border); font-size: .6rem; }
+
+/* ── Toast ───────────────────────────────────── */
+
 .toast {
   position: fixed;
-  bottom: calc(var(--nav-h) + 14px); left: 50%;
+  bottom: 28px;
+  left: 50%;
   transform: translateX(-50%) translateY(60px);
-  background: rgba(255,255,255,0.72);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255,255,255,0.8);
-  color: var(--text); padding: 8px 18px;
-  border-radius: 22px; font-size: .76rem;
-  box-shadow: 0 4px 20px var(--shadow);
-  transition: transform .25s cubic-bezier(.22,.8,.36,1);
-  z-index: 300; white-space: nowrap; pointer-events: none;
+  background: var(--surface2);
+  border: 1px solid var(--green);
+  color: var(--green-lt);
+  padding: 10px 22px;
+  border-radius: 28px;
+  font-size: .82rem;
+  font-weight: 400;
+  transition: transform .28s ease;
+  z-index: 200;
+  white-space: nowrap;
+  pointer-events: none;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
 
-/* ── Theme overlay ───────────────────────────────────── */
-.theme-overlay {
-  display: none; position: fixed; inset: 0;
-  background: rgba(20,40,20,0.12);
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  z-index: 100;
-}
-.theme-overlay.open { display: block; }
+/* ── Animations ──────────────────────────────── */
 
-/* ── Theme panel ─────────────────────────────────────── */
-.theme-panel {
-  position: fixed; top: 0; right: 0;
-  width: min(300px, 100vw); height: 100vh;
-  background: linear-gradient(180deg, var(--fond-a) 0%, var(--fond-b) 100%);
-  border-left: 1px solid rgba(255,255,255,0.72);
-  box-shadow: -6px 0 36px rgba(30,70,30,0.14);
-  z-index: 101;
-  transform: translateX(100%);
-  transition: transform .25s cubic-bezier(.22,.8,.36,1);
-  display: flex; flex-direction: column;
-  overflow-y: auto; padding: 22px 18px 32px;
-}
-.theme-panel.open { transform: translateX(0); }
-.tp-head {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 18px;
-}
-.tp-title { font-family: var(--serif); font-size: 1.05rem; color: var(--text); }
-.tp-close {
-  background: transparent; border: none; cursor: pointer;
-  color: var(--muted); font-size: .95rem; padding: 3px 7px;
-  border-radius: 6px; transition: all .15s; line-height: 1;
-}
-.tp-close:hover { color: var(--text); background: rgba(46,96,64,0.08); }
-.tp-section {
-  font-size: .65rem; letter-spacing: .1em; color: var(--muted);
-  text-transform: uppercase; margin: 14px 0 9px; font-family: var(--serif);
-}
-.preset-btn {
-  display: flex; align-items: center; gap: 11px;
-  width: 100%; padding: 9px 11px;
-  background: rgba(255,255,255,0.38);
-  border: 1px solid rgba(255,255,255,0.62);
-  border-radius: 10px; cursor: pointer;
-  margin-bottom: 5px; transition: all .15s ease;
-  text-align: left;
-}
-.preset-btn:hover { background: rgba(255,255,255,0.58); }
-.preset-btn.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-.preset-swatches { display: flex; gap: 3px; flex-shrink: 0; }
-.preset-swatch { width: 14px; height: 14px; border-radius: 3px; border: 1px solid rgba(0,0,0,0.1); }
-.preset-name { font-size: .8rem; color: var(--text); }
-.picker-row {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 7px 0; border-bottom: 1px solid rgba(90,120,88,0.13);
-}
-.picker-label { font-size: .8rem; color: var(--muted); }
-input[type="color"] {
-  width: 34px; height: 26px;
-  border: 1px solid rgba(90,120,88,0.22);
-  border-radius: 5px; padding: 2px;
-  background: rgba(255,255,255,0.5); cursor: pointer;
-}
-.btn-apply {
-  margin-top: 16px; width: 100%; padding: 10px;
-  background: var(--accent); color: white; border: none;
-  border-radius: 18px; font-size: .84rem; font-weight: 500;
-  cursor: pointer; transition: background .15s ease;
-}
-.btn-apply:hover { background: #244f33; }
-.tp-data {
-  display: flex; gap: 7px; margin-top: 16px;
-  padding-top: 14px; border-top: 1px solid rgba(90,120,88,0.18);
-}
-.btn-data {
-  flex: 1; padding: 7px;
-  border: 1px solid rgba(90,120,88,0.28);
-  border-radius: 14px; background: transparent;
-  color: var(--muted); font-size: .72rem;
-  cursor: pointer; transition: all .15s ease;
-  text-align: center; display: block;
-}
-.btn-data:hover { border-color: var(--accent); color: var(--accent); }
-
-/* ── Animations ──────────────────────────────────────── */
-@keyframes up    { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
-@keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
+@keyframes up   { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes down { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .3; } }
 </style>
+  <link rel="stylesheet" href="theme.css">
 
+<!-- Firebase SDK (chargé en tête pour être dispo immédiatement) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
 <script>
-// Override localStorage.setItem — doit être avant tout le reste
-;(function() {
-  var _orig = Storage.prototype.setItem
-  Storage.prototype.setItem = function(key, value) {
-    _orig.call(this, key, value)
-    if (key.startsWith('tv_') && window.TV_DB) {
-      try { TV_DB.set(key, JSON.parse(value)) }
-      catch(e) { TV_DB.set(key, value) }
+  // Init Firebase
+  firebase.initializeApp({ 
+  apiKey: "AIzaSyAsMOAcD5YX9FNRD0BnGk1KRKqM6cnom2s",
+  authDomain: "tableau-vert.firebaseapp.com",
+  databaseURL: "https://tableau-vert-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tableau-vert",
+  storageBucket: "tableau-vert.firebasestorage.app",
+  messagingSenderId: "256011766055",
+  appId: "1:256011766055:web:b5171fc6327c724b5d4102"
+ })
+  var _tvDb = firebase.database()
+
+  // Patch localStorage.setItem — intercepte les écritures avant tout
+  ;(function() {
+    var _orig = Storage.prototype.setItem
+    Storage.prototype.setItem = function(key, value) {
+      _orig.call(this, key, value)
+      if (key.startsWith('tv_') && _tvDb) {
+        var path = 'data/' + key.replace(/[.#$[\]]/g, '_')
+        try {
+          _tvDb.ref(path).set(JSON.parse(value))
+        } catch(e) {
+          _tvDb.ref(path).set(value)
+        }
+      }
     }
-  }
-})()
+    var _origRemove = Storage.prototype.removeItem
+    Storage.prototype.removeItem = function(key) {
+      _origRemove.call(this, key)
+      if (key.startsWith('tv_') && _tvDb) {
+        _tvDb.ref('data/' + key.replace(/[.#$[\]]/g, '_')).remove()
+      }
+    }
+  })()
 </script>
 </head>
 <body>
-
-<!-- Theme overlay -->
-<div class="theme-overlay" id="themeOverlay" onclick="closeTheme()"></div>
-
-<!-- Theme panel -->
-<div class="theme-panel" id="themePanel">
-  <div class="tp-head">
-    <span class="tp-title">Apparence</span>
-    <button class="tp-close" onclick="closeTheme()">&#10005;</button>
-  </div>
-
-  <div class="tp-section">Themes predefinies</div>
-
-  <button class="preset-btn active" id="preset-vert-profond" onclick="applyPreset('vert-profond')">
-    <div class="preset-swatches">
-      <div class="preset-swatch" style="background:#D8E8D4"></div>
-      <div class="preset-swatch" style="background:rgba(255,255,255,.5)"></div>
-      <div class="preset-swatch" style="background:#2E6040"></div>
-    </div>
-    <span class="preset-name">Vert Profond</span>
-  </button>
-
-  <button class="preset-btn" id="preset-ivoire-mousse" onclick="applyPreset('ivoire-mousse')">
-    <div class="preset-swatches">
-      <div class="preset-swatch" style="background:#F2EDDF"></div>
-      <div class="preset-swatch" style="background:rgba(255,255,255,.5)"></div>
-      <div class="preset-swatch" style="background:#6A7840"></div>
-    </div>
-    <span class="preset-name">Ivoire Mousse</span>
-  </button>
-
-  <button class="preset-btn" id="preset-brume-tilleul" onclick="applyPreset('brume-tilleul')">
-    <div class="preset-swatches">
-      <div class="preset-swatch" style="background:#E4EEE0"></div>
-      <div class="preset-swatch" style="background:rgba(255,255,255,.45)"></div>
-      <div class="preset-swatch" style="background:#3A6848"></div>
-    </div>
-    <span class="preset-name">Brume Tilleul</span>
-  </button>
-
-  <button class="preset-btn" id="preset-sable-bronze" onclick="applyPreset('sable-bronze')">
-    <div class="preset-swatches">
-      <div class="preset-swatch" style="background:#F0E8D4"></div>
-      <div class="preset-swatch" style="background:rgba(255,255,255,.5)"></div>
-      <div class="preset-swatch" style="background:#8A6028"></div>
-    </div>
-    <span class="preset-name">Sable Bronze</span>
-  </button>
-
-  <div class="tp-section">Theme personnalise</div>
-
-  <div class="picker-row">
-    <span class="picker-label">Fond A</span>
-    <input type="color" id="p-fond-a" value="#D8E8D4">
-  </div>
-  <div class="picker-row">
-    <span class="picker-label">Fond B</span>
-    <input type="color" id="p-fond-b" value="#B8D0B4">
-  </div>
-  <div class="picker-row">
-    <span class="picker-label">Card</span>
-    <input type="color" id="p-card" value="#FFFFFF">
-  </div>
-  <div class="picker-row">
-    <span class="picker-label">Texte</span>
-    <input type="color" id="p-texte" value="#1A2E18">
-  </div>
-  <div class="picker-row">
-    <span class="picker-label">Accent</span>
-    <input type="color" id="p-accent" value="#2E6040">
-  </div>
-  <div class="picker-row">
-    <span class="picker-label">Bois</span>
-    <input type="color" id="p-bois" value="#7A5030">
-  </div>
-
-  <button class="btn-apply" onclick="applyCustomTheme()">Appliquer</button>
-
-  <div class="tp-data">
-    <button class="btn-data" onclick="exportAll()">Exporter</button>
-    <label class="btn-data">
-      Importer
-      <input type="file" accept=".json" onchange="importAll(event)" style="display:none">
-    </label>
-  </div>
-</div>
-
-<!-- App -->
-<div class="app">
+<div class="wrap">
 
   <!-- Header -->
-  <header class="app-header" id="appHeader">
-    <div class="logo">Tableau <em>Vert</em></div>
+  <header class="header">
+    <div>
+      <div class="logo">Tableau <em>Vert</em></div>
+      <div class="tagline">Hub de travail</div>
+    </div>
     <div class="header-right">
-      <div class="header-time">
-        <div id="clock">00:00</div>
-        <div id="date-disp"></div>
+      <div id="clock">00:00</div>
+      <div id="date-disp">—</div>
+      <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+        <button onclick="exportAll()" style="padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:var(--sans);font-size:.72rem;font-weight:500;cursor:pointer;transition:all .2s" onmouseover="this.style.color='var(--cream-dim)'" onmouseout="this.style.color='var(--muted)'">Exporter</button>
+        <label style="padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-family:var(--sans);font-size:.72rem;font-weight:500;cursor:pointer;transition:all .2s" onmouseover="this.style.color='var(--cream-dim)'" onmouseout="this.style.color='var(--muted)'">
+          Importer
+          <input type="file" accept=".json" onchange="importAll(event)" style="display:none">
+        </label>
       </div>
-      <button class="theme-btn" id="themeBtnCircle" onclick="openTheme()" title="Themes"></button>
     </div>
   </header>
 
-  <!-- Vue Accueil -->
-  <div class="view active" id="view-accueil">
-
+  <!-- Note rapide -->
+  <section class="quick">
     <div class="slabel">Note rapide</div>
-    <div class="card">
-      <textarea class="ni" id="ni" placeholder="Une idee, une question, un truc a ne pas oublier... (Ctrl+Entree pour sauver)" rows="3"></textarea>
+    <div class="note-box">
+      <textarea class="ni" id="ni" placeholder="Une idée, une question, un truc à ne pas oublier… (Ctrl+Entrée pour sauver)" rows="3"></textarea>
       <div class="note-bar">
         <div class="tags">
-          <button class="tag on" data-tag="traite"       onclick="setTag(this)">Traite</button>
+          <button class="tag on" data-tag="traité"       onclick="setTag(this)">Traité</button>
           <button class="tag"    data-tag="tableau-vert" onclick="setTag(this)">Tableau Vert</button>
           <button class="tag"    data-tag="vin"          onclick="setTag(this)">Vin</button>
           <button class="tag"    data-tag="perso"        onclick="setTag(this)">Perso</button>
         </div>
         <div class="note-actions">
-          <div class="voice-status" id="vstatus"><div class="vdot"></div><span id="vtxt">En ecoute...</span></div>
+          <div class="voice-status" id="vstatus"><div class="vdot"></div><span id="vtxt">En écoute…</span></div>
           <button class="btn-mic" id="vbtn" onclick="toggleVoice()">Micro</button>
           <button class="btn-save" onclick="saveNote()">Enregistrer</button>
         </div>
       </div>
     </div>
+  </section>
 
-    <div class="accord" id="accord-meteo">
-      <div class="accord-head" onclick="toggleAccord('accord-meteo')">
-        <span class="accord-title">Meteo mentale</span>
-        <svg class="accord-caret" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5l4 4 4-4"/></svg>
-      </div>
-      <div class="accord-body">
-        <div class="mood-row">
-          <button class="mbtn" data-mood="feu"     onclick="setMood(this)"><span class="mi">Feu</span><span>Lance</span></button>
-          <button class="mbtn" data-mood="calme"   onclick="setMood(this)"><span class="mi">Mer</span><span>Calme</span></button>
-          <button class="mbtn" data-mood="flou"    onclick="setMood(this)"><span class="mi">Brm</span><span>Flou</span></button>
-          <button class="mbtn" data-mood="focus"   onclick="setMood(this)"><span class="mi">Foc</span><span>Focus</span></button>
-          <button class="mbtn" data-mood="fatigue" onclick="setMood(this)"><span class="mi">Nox</span><span>Fatigue</span></button>
-        </div>
-      </div>
-    </div>
-
-    <div class="accord" id="accord-focus">
-      <div class="accord-head" onclick="toggleAccord('accord-focus')">
-        <span class="accord-title">Focus du jour</span>
-        <svg class="accord-caret" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5l4 4 4-4"/></svg>
-      </div>
-      <div class="accord-body">
-        <input type="text" class="focus-in" id="fi" placeholder="Sur quoi tu travailles aujourd'hui ?" oninput="saveFocus()">
-      </div>
-    </div>
-
-    <div class="accord" id="accord-trois">
-      <div class="accord-head" onclick="toggleAccord('accord-trois')">
-        <span class="accord-title">3 choses a faire</span>
-        <svg class="accord-caret" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5l4 4 4-4"/></svg>
-      </div>
-      <div class="accord-body">
-        <ul class="three">
-          <li class="ti"><span class="tnum">I</span><input class="tinput" id="t1" placeholder="Priorite du jour..." oninput="saveThree()"></li>
-          <li class="ti"><span class="tnum">II</span><input class="tinput" id="t2" placeholder="" oninput="saveThree()"></li>
-          <li class="ti"><span class="tnum">III</span><input class="tinput" id="t3" placeholder="" oninput="saveThree()"></li>
-        </ul>
-      </div>
-    </div>
-
+  <!-- Apps -->
+  <section class="apps">
     <div class="slabel">Applications</div>
     <div class="apps-grid">
-      <a class="acard" href="traite.html"><div class="acard-label">Traite</div><div class="acard-sub">21 volumes</div></a>
-      <a class="acard" href="degustation.html"><div class="acard-label">Degustation</div><div class="acard-sub">Fiches vin</div></a>
-      <a class="acard" href="recettes.html"><div class="acard-label">Recettes</div><div class="acard-sub">Format Traite</div></a>
-      <a class="acard" href="carnets.html"><div class="acard-label">Carnets</div><div class="acard-sub">5 carnets</div><div class="dot-new"></div></a>
-      <a class="acard" href="reseau.html"><div class="acard-label">Reseau</div><div class="acard-sub">Contacts</div></a>
-      <a class="acard" href="projets.html"><div class="acard-label">Projets</div><div class="acard-sub">Tableau Vert</div></a>
-      <a class="acard" href="finances.html"><div class="acard-label">Finances</div><div class="acard-sub">Perso</div></a>
-      <a class="acard" href="curation.html"><div class="acard-label">Curation</div><div class="acard-sub">Films, musique</div></a>
-      <a class="acard" href="guide.html"><div class="acard-label">Guide</div><div class="acard-sub">Marche a suivre</div></a>
+      <a class="acard" href="traite.html">
+        <div class="acard-label">Traité</div>
+        <div class="acard-sub">21 volumes</div>
+      </a>
+      <a class="acard" href="degustation.html">
+        <div class="acard-label">Dégustation</div>
+        <div class="acard-sub">Fiches vin</div>
+      </a>
+      <a class="acard" href="recettes.html">
+        <div class="acard-label">Recettes</div>
+        <div class="acard-sub">Format Traité</div>
+      </a>
+      <a class="acard" href="carnets.html">
+        <div class="acard-label">Carnets</div>
+        <div class="acard-sub">5 carnets</div>
+        <div class="dot-new"></div>
+      </a>
+      <a class="acard" href="reseau.html">
+        <div class="acard-label">Réseau</div>
+        <div class="acard-sub">Contacts</div>
+      </a>
+      <a class="acard" href="projets.html">
+        <div class="acard-label">Projets</div>
+        <div class="acard-sub">Tableau Vert</div>
+      </a>
+      <a class="acard" href="finances.html">
+        <div class="acard-label">Finances</div>
+        <div class="acard-sub">Perso</div>
+      </a>
+      <a class="acard" href="curation.html">
+        <div class="acard-label">Curation</div>
+        <div class="acard-sub">Films, musique</div>
+      </a>
+      <a class="acard" href="guide.html">
+        <div class="acard-label">Guide</div>
+        <div class="acard-sub">Marche à suivre</div>
+      </a>
+    </div>
+  </section>
+
+  <!-- Colonne gauche -->
+  <div class="col-left">
+
+    <div class="card">
+      <div class="slabel">Météo mentale</div>
+      <div class="mood-row">
+        <button class="mbtn" data-mood="feu"     onclick="setMood(this)"><span class="mi">Feu</span><span>Lancé</span></button>
+        <button class="mbtn" data-mood="calme"   onclick="setMood(this)"><span class="mi">Mer</span><span>Calme</span></button>
+        <button class="mbtn" data-mood="flou"    onclick="setMood(this)"><span class="mi">Brm</span><span>Flou</span></button>
+        <button class="mbtn" data-mood="focus"   onclick="setMood(this)"><span class="mi">Foc</span><span>Focus</span></button>
+        <button class="mbtn" data-mood="fatigue" onclick="setMood(this)"><span class="mi">Nox</span><span>Fatigué</span></button>
+      </div>
     </div>
 
-    <div class="slabel">Notes recentes</div>
-    <div class="nlist" id="nlist"><div class="empty-state">Aucune note pour l'instant.</div></div>
-    <div style="height:10px"></div>
+    <div class="card">
+      <div class="slabel">Focus du jour</div>
+      <input type="text" class="focus-in" id="fi"
+        placeholder="Sur quoi tu travailles aujourd'hui ?"
+        oninput="saveFocus()">
+    </div>
+
+    <div class="card">
+      <div class="slabel">3 choses à faire</div>
+      <ul class="three">
+        <li class="ti">
+          <span class="tnum">I</span>
+          <input class="tinput" id="t1" placeholder="Priorité du jour…" oninput="saveThree()">
+        </li>
+        <li class="ti">
+          <span class="tnum">II</span>
+          <input class="tinput" id="t2" placeholder="" oninput="saveThree()">
+        </li>
+        <li class="ti">
+          <span class="tnum">III</span>
+          <input class="tinput" id="t3" placeholder="" oninput="saveThree()">
+        </li>
+      </ul>
+    </div>
+
   </div>
 
-  <!-- Vue Traite -->
-  <div class="view" id="view-traite">
-    <div class="view-header">Traite <em>de Reference</em></div>
-    <div class="slabel">Avancement</div>
+  <!-- Colonne droite -->
+  <div class="col-right">
+
     <div class="card">
+      <div class="slabel">Traité de Référence</div>
       <div class="prog-row">
-        <span class="prog-lbl">Progression globale</span>
+        <span class="prog-lbl">Avancement global</span>
         <span class="prog-pct" id="tpct">0 %</span>
       </div>
       <div class="prog-track"><div class="prog-fill" id="tfill" style="width:0%"></div></div>
       <div class="vol-grid" id="vgrid"></div>
-      <div class="vol-legend">
-        <span class="leg"><span class="leg-dot" style="background:rgba(46,96,64,0.18);border:1px solid var(--accent)"></span>Termine</span>
-        <span class="leg"><span class="leg-dot" style="background:rgba(176,120,64,0.14);border:1px solid var(--bois)"></span>En cours</span>
-        <span class="leg"><span class="leg-dot" style="background:rgba(255,255,255,0.28);border:1px solid rgba(90,120,88,0.22)"></span>A faire</span>
+    </div>
+
+    <div class="card" style="flex:1">
+      <div class="slabel">Notes récentes</div>
+      <div class="nlist" id="nlist">
+        <div class="empty-state">Aucune note pour l'instant.</div>
       </div>
     </div>
-    <div class="slabel">Notes Traite</div>
-    <div class="nlist" id="nlist-traite"><div class="empty-state">Aucune note taguee Traite.</div></div>
-    <a href="traite.html" class="open-full">Ouvrir l'app Traite</a>
-    <div style="height:16px"></div>
+
   </div>
 
-  <!-- Vue Experts -->
-  <div class="view" id="view-experts">
-    <div class="view-header">Reseau <em>Experts</em></div>
-    <div class="slabel">Contacts</div>
-    <div id="contacts-list"><div class="empty-state">Ouvre l'app Reseau pour gerer tes contacts.</div></div>
-    <div class="slabel">Notes reseau</div>
-    <div class="nlist" id="nlist-tv"><div class="empty-state">Aucune note taguee Tableau Vert.</div></div>
-    <a href="reseau.html" class="open-full">Ouvrir l'app Reseau</a>
-    <div style="height:16px"></div>
-  </div>
-
-  <!-- Vue Vin -->
-  <div class="view" id="view-vin">
-    <div class="view-header">Vin <em>Nature</em></div>
-    <div class="slabel">Fiches recentes</div>
-    <div id="fiches-list"><div class="empty-state">Ouvre l'app Degustation pour ajouter des fiches.</div></div>
-    <div class="slabel">Notes vin</div>
-    <div class="nlist" id="nlist-vin"><div class="empty-state">Aucune note taguee Vin.</div></div>
-    <a href="degustation.html" class="open-full">Ouvrir Degustation</a>
-    <div style="height:16px"></div>
-  </div>
-
-  <!-- Vue Perso -->
-  <div class="view" id="view-perso">
-    <div class="view-header">Espace <em>Perso</em></div>
-    <div class="slabel">Applications</div>
-    <div class="perso-grid">
-      <a href="carnets.html" class="perso-card"><div class="pc-title">Carnets</div><div class="pc-sub">Journal, reflexions</div><div class="pc-count" id="carnets-count">—</div></a>
-      <a href="finances.html" class="perso-card"><div class="pc-title">Finances</div><div class="pc-sub">Budget, depenses</div><div class="pc-count" id="fin-count">—</div></a>
-      <a href="curation.html" class="perso-card"><div class="pc-title">Curation</div><div class="pc-sub">Films, musique</div><div class="pc-count" id="cur-count">—</div></a>
-      <a href="projets.html" class="perso-card"><div class="pc-title">Projets</div><div class="pc-sub">Tableau Vert</div><div class="pc-count" id="proj-count">—</div></a>
-    </div>
-    <div class="slabel">Notes perso</div>
-    <div class="nlist" id="nlist-perso"><div class="empty-state">Aucune note taguee Perso.</div></div>
-    <div class="slabel">Donnees</div>
-    <div class="card" style="display:flex;gap:9px">
-      <button class="btn-save" style="flex:1" onclick="exportAll()">Exporter</button>
-      <label style="flex:1;padding:4px 16px;border:1px solid rgba(90,120,88,0.3);border-radius:18px;color:var(--muted);font-size:.72rem;cursor:pointer;text-align:center;display:flex;align-items:center;justify-content:center;transition:all .15s ease" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--accent)'" onmouseout="this.style.borderColor='rgba(90,120,88,0.3)';this.style.color='var(--muted)'">
-        Importer<input type="file" accept=".json" onchange="importAll(event)" style="display:none">
-      </label>
-    </div>
-    <div style="height:16px"></div>
-  </div>
-
-  <!-- Bottom nav -->
-  <nav class="bottom-nav">
-    <button class="tab active" data-view="accueil" onclick="switchTab(this)"><div class="tab-dot"></div>Accueil</button>
-    <button class="tab" data-view="traite" onclick="switchTab(this)"><div class="tab-dot"></div>Traite</button>
-    <button class="tab" data-view="experts" onclick="switchTab(this)"><div class="tab-dot"></div>Experts</button>
-    <button class="tab" data-view="vin" onclick="switchTab(this)"><div class="tab-dot"></div>Vin</button>
-    <button class="tab" data-view="perso" onclick="switchTab(this)"><div class="tab-dot"></div>Perso</button>
-  </nav>
+  <!-- Footer -->
+  <footer class="footer">
+    <a href="traite.html"      class="flink">Traité</a>      <span class="fsep">—</span>
+    <a href="degustation.html" class="flink">Dégustation</a> <span class="fsep">—</span>
+    <a href="carnets.html"     class="flink">Carnets</a>     <span class="fsep">—</span>
+    <a href="finances.html"    class="flink">Finances</a>    <span class="fsep">—</span>
+    <a href="guide.html"       class="flink">Guide</a>
+  </footer>
 
 </div>
-
 <div class="toast" id="toast"></div>
 
 <script>
+// ── Storage ────────────────────────────────────────────
 const S = {
   get: k => { try { return JSON.parse(localStorage.getItem('tv_' + k)) } catch { return null } },
   set: (k, v) => localStorage.setItem('tv_' + k, JSON.stringify(v))
 }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}` }
-const esc   = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+const esc   = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
 
+// ── Clock ──────────────────────────────────────────────
 function tick() {
   const n = new Date()
   document.getElementById('clock').textContent =
     String(n.getHours()).padStart(2,'0') + ':' + String(n.getMinutes()).padStart(2,'0')
-  const D = ['Dim','Lun','Mar','Mer','Jeu','Ven','Sam']
-  const M = ['jan','fev','mar','avr','mai','juin','juil','aout','sep','oct','nov','dec']
+  const D = ['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi']
+  const M = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre']
   document.getElementById('date-disp').textContent =
-    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()]
+    D[n.getDay()] + ' ' + n.getDate() + ' ' + M[n.getMonth()] + ' ' + n.getFullYear()
 }
 tick(); setInterval(tick, 10000)
 
+// ── Toast ──────────────────────────────────────────────
 function toast(msg) {
   const el = document.getElementById('toast')
-  el.textContent = msg; el.classList.add('show')
+  el.textContent = msg
+  el.classList.add('show')
   setTimeout(() => el.classList.remove('show'), 2400)
 }
 
-function switchTab(btn) {
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'))
-  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'))
-  btn.classList.add('active')
-  const view = document.getElementById('view-' + btn.dataset.view)
-  if (view) view.classList.add('active')
-  const v = btn.dataset.view
-  if (v === 'traite')  renderTraite()
-  if (v === 'experts') renderExperts()
-  if (v === 'vin')     renderVin()
-  if (v === 'perso')   renderPerso()
-}
-
-function toggleAccord(id) { document.getElementById(id).classList.toggle('open') }
-
-let activeTag = 'traite'
+// ── Tags ───────────────────────────────────────────────
+let activeTag = 'traité'
 function setTag(btn) {
   document.querySelectorAll('.tag').forEach(b => b.classList.remove('on'))
   btn.classList.add('on')
   activeTag = btn.dataset.tag
 }
 
+// ── Note ───────────────────────────────────────────────
 function saveNote() {
   const txt = document.getElementById('ni').value.trim()
   if (!txt) return
@@ -927,57 +785,47 @@ function saveNote() {
   S.set('notes', notes)
   document.getElementById('ni').value = ''
   renderNotes()
-  toast('Note enregistree')
+  toast('Note enregistrée')
 }
 
-const tagColors = {
-  'traite': 'var(--accent)', 'traité': 'var(--accent)',
-  'tableau-vert': '#4A6A90',
-  'vin': 'var(--bois)',
-  'perso': '#6A4080'
-}
+const tagColor = { 'traité': '#4e9468', 'tableau-vert': '#6a9ad8', 'vin': '#d8a060', 'perso': '#a87ec8' }
 
-function renderNotesList(elId, filterTag) {
-  const el = document.getElementById(elId); if (!el) return
-  const allNotes = S.get('notes') || []
-  const notes = filterTag ? allNotes.filter(n => n.tag === filterTag || n.tag === filterTag.replace('e','é')) : allNotes
-  if (!notes.length) {
-    el.innerHTML = `<div class="empty-state">Aucune note${filterTag ? ' taguee "' + filterTag + '"' : ''}.</div>`
-    return
-  }
+function renderNotes() {
+  const notes = S.get('notes') || []
+  const el = document.getElementById('nlist')
+  if (!notes.length) { el.innerHTML = '<div class="empty-state">Aucune note pour l\'instant.</div>'; return }
   el.innerHTML = notes.slice(0,16).map(n => {
     const d = new Date(n.time)
     const t = d.toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}) + ' ' +
               d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})
-    const c = tagColors[n.tag] || 'var(--accent)'
+    const c = tagColor[n.tag] || '#4e9468'
     return `<div class="nitem" style="border-left-color:${c}">
-      <div class="n-tag" style="color:${c}">${esc(n.tag)}</div>
+      <div class="n-tag" style="color:${c}">${n.tag}</div>
       <div class="n-txt">${esc(n.text)}</div>
       <div class="n-time">${t}</div>
     </div>`
   }).join('')
 }
 
-function renderNotes() {
-  renderNotesList('nlist', null)
-  renderNotesList('nlist-traite', 'traite')
-  renderNotesList('nlist-tv', 'tableau-vert')
-  renderNotesList('nlist-vin', 'vin')
-  renderNotesList('nlist-perso', 'perso')
-}
-
+// ── Mood ───────────────────────────────────────────────
 function setMood(btn) {
   document.querySelectorAll('.mbtn').forEach(b => b.classList.remove('on'))
   btn.classList.add('on')
   S.set('mood_' + today(), btn.dataset.mood)
 }
 
+// ── Focus ──────────────────────────────────────────────
 function saveFocus() { S.set('focus_' + today(), document.getElementById('fi').value) }
-function saveThree() { S.set('three_' + today(), ['t1','t2','t3'].map(id => document.getElementById(id).value)) }
 
+// ── Trois choses ───────────────────────────────────────
+function saveThree() {
+  S.set('three_' + today(), ['t1','t2','t3'].map(id => document.getElementById(id).value))
+}
+
+// ── Traité ─────────────────────────────────────────────
 function renderTraite() {
-  const vols = S.get('traite_vols') || {}
-  const grid = document.getElementById('vgrid'); if (!grid) return
+  const vols  = S.get('traite_vols') || {}
+  const grid  = document.getElementById('vgrid')
   const labels = ['0','1','2','3','4','5','6','7','8','9','10','11','12','13','14','15','16','17','18','19','20','21']
   let done = 0
   grid.innerHTML = labels.map(v => {
@@ -985,7 +833,7 @@ function renderTraite() {
     if (s === 'done') done++
     else if (s === 'wip') done += .5
     const cls  = s === 'done' ? 'done' : s === 'wip' ? 'wip' : ''
-    const icon = s === 'done' ? '\u2713' : s === 'wip' ? '\u00B7' : v
+    const icon = s === 'done' ? '✓' : s === 'wip' ? '·' : v
     return `<div class="vd ${cls}" title="Vol. ${v}" onclick="cycleVol('${v}')">${icon}</div>`
   }).join('')
   const pct = Math.round((done / 22) * 100)
@@ -1001,210 +849,153 @@ function cycleVol(v) {
   renderTraite()
 }
 
-function renderExperts() {
-  const el = document.getElementById('contacts-list'); if (!el) return
-  const contacts = S.get('rs_contacts') || S.get('reseau_contacts') || []
-  if (!contacts.length) { el.innerHTML = '<div class="empty-state">Ouvre l\'app Reseau pour gerer tes contacts.</div>'; return }
-  el.innerHTML = contacts.slice(0,8).map(c => {
-    const name = esc(c.nom || c.name || c.prenom || '')
-    const role = esc(c.role || c.tag || c.categorie || '')
-    const initials = name.split(' ').map(w => w[0]||'').join('').substring(0,2).toUpperCase()
-    return `<div class="contact-item">
-      <div class="contact-initials">${initials}</div>
-      <div><div class="contact-name">${name}</div>${role?`<div class="contact-meta">${role}</div>`:''}</div>
-    </div>`
-  }).join('')
-}
-
-function renderVin() {
-  const el = document.getElementById('fiches-list'); if (!el) return
-  const fiches = S.get('dg_fiches') || S.get('fiches') || []
-  if (!fiches.length) { el.innerHTML = '<div class="empty-state">Ouvre l\'app Degustation pour ajouter des fiches.</div>'; return }
-  el.innerHTML = fiches.slice(0,6).map(f => {
-    const stars = f.note ? '\u2605'.repeat(Math.min(f.note,5)) : ''
-    return `<div class="fiche-mini">
-      <div class="fm-top"><div class="fm-vigneron">${esc(f.vigneron||'')}</div><div class="fm-note">${stars}</div></div>
-      <div class="fm-cuvee">${esc(f.cuvee||'')}${f.millesime?' '+f.millesime:''}</div>
-      <div class="fm-tags">
-        ${f.couleur?`<span class="fm-tag">${esc(f.couleur)}</span>`:''}
-        ${f.region?`<span class="fm-tag">${esc(f.region)}</span>`:''}
-        ${f.prix?`<span class="fm-tag">${f.prix} \u20AC</span>`:''}
-      </div>
-    </div>`
-  }).join('')
-}
-
-function renderPerso() {
-  const map = {
-    'carnets-count': S.get('cn_entries') || S.get('carnets_entries') || [],
-    'cur-count':     S.get('cu_items')   || S.get('curation_items')  || [],
-    'proj-count':    S.get('pj_tasks')   || S.get('projets_tasks')   || []
-  }
-  Object.entries(map).forEach(([id, arr]) => {
-    const el = document.getElementById(id)
-    if (el) el.textContent = arr.length ? arr.length + (arr.length>1?' elements':' element') : '\u2014'
-  })
-}
-
+// ── Voice ──────────────────────────────────────────────
 let recog = null, recActive = false
+
 function toggleVoice() {
-  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) { toast('Note vocale disponible sur Chrome'); return }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    toast('Note vocale disponible sur Chrome uniquement')
+    return
+  }
   if (recActive) { recog.stop(); return }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition
-  recog = new SR(); recog.lang='fr-FR'; recog.continuous=true; recog.interimResults=true
-  const btn=document.getElementById('vbtn'), st=document.getElementById('vstatus'), inp=document.getElementById('ni')
-  let final=inp.value
-  recog.onstart  = () => { recActive=true;  btn.classList.add('on');    btn.textContent='Stop';  st.classList.add('on') }
-  recog.onend    = () => { recActive=false; btn.classList.remove('on'); btn.textContent='Micro'; st.classList.remove('on') }
+
+  const SR  = window.SpeechRecognition || window.webkitSpeechRecognition
+  recog = new SR()
+  recog.lang = 'fr-FR'
+  recog.continuous = true
+  recog.interimResults = true
+
+  const btn = document.getElementById('vbtn')
+  const st  = document.getElementById('vstatus')
+  const inp = document.getElementById('ni')
+  let final = inp.value
+
+  recog.onstart  = () => { recActive = true;  btn.classList.add('on');    btn.textContent = 'Stop';  st.classList.add('on') }
+  recog.onend    = () => { recActive = false; btn.classList.remove('on'); btn.textContent = 'Micro'; st.classList.remove('on') }
   recog.onresult = e => {
-    let interim=''
-    for(let i=e.resultIndex;i<e.results.length;i++){
-      const t=e.results[i][0].transcript
-      if(e.results[i].isFinal) final+=t; else interim=t
+    let interim = ''
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript
+      if (e.results[i].isFinal) final += t
+      else interim = t
     }
-    inp.value=final+interim
-    document.getElementById('vtxt').textContent=interim||'En ecoute...'
+    inp.value = final + interim
+    document.getElementById('vtxt').textContent = interim || 'En écoute…'
   }
   recog.start()
 }
 
-const PRESETS = {
-  'vert-profond':  { fondA:'#D8E8D4', fondB:'#B8D0B4', card:'#FFFFFF', texte:'#1A2E18', accent:'#2E6040', bois:'#7A5030' },
-  'ivoire-mousse': { fondA:'#F2EDDF', fondB:'#E0D6C2', card:'#FFFFFF', texte:'#2C2010', accent:'#6A7840', bois:'#8A6040' },
-  'brume-tilleul': { fondA:'#E4EEE0', fondB:'#C8DEC4', card:'#FFFFFF', texte:'#182A18', accent:'#3A6848', bois:'#7A6050' },
-  'sable-bronze':  { fondA:'#F0E8D4', fondB:'#D8C8A0', card:'#FFFFFF', texte:'#2A1E08', accent:'#8A6028', bois:'#6A4018' }
-}
-
-function hexToRgba(hex, a) {
-  const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16)
-  return `rgba(${r},${g},${b},${a})`
-}
-function shiftColor(hex, amt) {
-  const r=Math.min(255,Math.max(0,parseInt(hex.slice(1,3),16)+amt))
-  const g=Math.min(255,Math.max(0,parseInt(hex.slice(3,5),16)+amt))
-  const b=Math.min(255,Math.max(0,parseInt(hex.slice(5,7),16)+amt))
-  return `rgb(${r},${g},${b})`
-}
-
-function applyThemeVars(t) {
-  const r = document.documentElement
-  r.style.setProperty('--fond-a',      t.fondA)
-  r.style.setProperty('--fond-b',      t.fondB)
-  r.style.setProperty('--card-bg',     hexToRgba(t.card, 0.45))
-  r.style.setProperty('--card-border', hexToRgba(t.card, 0.65))
-  r.style.setProperty('--text',        t.texte)
-  r.style.setProperty('--muted',       shiftColor(t.texte, 60))
-  r.style.setProperty('--accent',      t.accent)
-  r.style.setProperty('--bois',        t.bois)
-  r.style.setProperty('--bois-lt',     shiftColor(t.bois, 40))
-  r.style.setProperty('--shadow',      hexToRgba(t.accent, 0.12))
-  r.style.setProperty('--shadow-lg',   hexToRgba(t.accent, 0.18))
-  document.getElementById('themeBtnCircle').style.background = `linear-gradient(135deg, ${t.accent}, ${t.bois})`
-  document.getElementById('appHeader').style.background = `linear-gradient(to bottom, ${t.fondA} 60%, transparent)`
-  document.getElementById('themePanel').style.background = `linear-gradient(180deg, ${t.fondA} 0%, ${t.fondB} 100%)`
-}
-
-function applyPreset(name) {
-  const t = PRESETS[name]; if (!t) return
-  applyThemeVars(t)
-  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'))
-  const btn = document.getElementById('preset-' + name); if (btn) btn.classList.add('active')
-  document.getElementById('p-fond-a').value = t.fondA
-  document.getElementById('p-fond-b').value = t.fondB
-  document.getElementById('p-card').value   = t.card
-  document.getElementById('p-texte').value  = t.texte
-  document.getElementById('p-accent').value = t.accent
-  document.getElementById('p-bois').value   = t.bois
-  S.set('theme_preset', name); S.set('theme_custom', null)
-}
-
-function applyCustomTheme() {
-  const t = {
-    fondA: document.getElementById('p-fond-a').value,
-    fondB: document.getElementById('p-fond-b').value,
-    card:  document.getElementById('p-card').value,
-    texte: document.getElementById('p-texte').value,
-    accent:document.getElementById('p-accent').value,
-    bois:  document.getElementById('p-bois').value
-  }
-  applyThemeVars(t)
-  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'))
-  S.set('theme_custom', t); S.set('theme_preset', null)
-  toast('Theme personnalise applique')
-  closeTheme()
-}
-
-function openTheme()  { document.getElementById('themePanel').classList.add('open');    document.getElementById('themeOverlay').classList.add('open') }
-function closeTheme() { document.getElementById('themePanel').classList.remove('open'); document.getElementById('themeOverlay').classList.remove('open') }
-
-function loadSavedTheme() {
-  const custom = S.get('theme_custom')
-  if (custom && custom.fondA) { applyThemeVars(custom); return }
-  applyPreset(S.get('theme_preset') || 'vert-profond')
-}
-
-function exportAll() {
-  const data = {}
-  for (let i=0; i<localStorage.length; i++) {
-    const key = localStorage.key(i)
-    if (key && key.startsWith('tv_')) {
-      try { data[key] = JSON.parse(localStorage.getItem(key)) } catch { data[key] = localStorage.getItem(key) }
-    }
-  }
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type:'application/json' })
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(blob)
-  a.download = 'tableau-vert-' + new Date().toISOString().slice(0,10) + '.json'
-  a.click()
-  toast('Export telecharge \u2014 ' + Object.keys(data).length + ' cles')
-}
-
-function importAll(event) {
-  const file = event.target.files[0]; if (!file) return
-  const reader = new FileReader()
-  reader.onload = e => {
-    try {
-      const data = JSON.parse(e.target.result)
-      const keys = Object.keys(data)
-      if (!keys.length) { toast('Fichier vide ou invalide'); return }
-      if (!confirm('Importer ' + keys.length + ' cles ?\nCela remplacera les donnees existantes.')) return
-      keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])))
-      toast('Import reussi \u2014 ' + keys.length + ' cles importees')
-      setTimeout(() => location.reload(), 1200)
-    } catch { toast('Erreur : fichier JSON invalide') }
-  }
-  reader.readAsText(file)
-  event.target.value = ''
-}
-
+// ── Init ───────────────────────────────────────────────
 function init() {
-  loadSavedTheme()
   renderNotes()
   renderTraite()
-  const f = S.get('focus_' + today())
+
+  const f  = S.get('focus_' + today())
   if (f) document.getElementById('fi').value = f
+
   const th = S.get('three_' + today())
-  if (th) ['t1','t2','t3'].forEach((id,i) => { if (th[i]) document.getElementById(id).value = th[i] })
-  const m = S.get('mood_' + today())
+  if (th) ['t1','t2','t3'].forEach((id, i) => { if (th[i]) document.getElementById(id).value = th[i] })
+
+  const m  = S.get('mood_' + today())
   if (m) { const b = document.querySelector(`.mbtn[data-mood="${m}"]`); if (b) b.classList.add('on') }
+
   document.getElementById('ni').addEventListener('keydown', e => {
     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) saveNote()
   })
 }
 
 init()
+
+// ── Export / Import global ────────────────────────────────
+function exportAll() {
+  const prefixes = ['tv_', 'tv_cn_', 'tv_tr_', 'tv_dg_', 'tv_rc_', 'tv_rs_', 'tv_pj_', 'tv_fi_', 'tv_cu_']
+  const data = {}
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i)
+    if (prefixes.some(p => key.startsWith(p))) {
+      try { data[key] = JSON.parse(localStorage.getItem(key)) }
+      catch { data[key] = localStorage.getItem(key) }
+    }
+  }
+  const json = JSON.stringify(data, null, 2)
+  const blob = new Blob([json], { type: 'application/json' })
+  const a    = document.createElement('a')
+  a.href     = URL.createObjectURL(blob)
+  a.download = 'tableau-vert-' + new Date().toISOString().slice(0, 10) + '.json'
+  a.click()
+  toast('Export téléchargé — ' + Object.keys(data).length + ' clés')
+}
+
+function importAll(event) {
+  const file = event.target.files[0]
+  if (!file) return
+  const reader = new FileReader()
+  reader.onload = e => {
+    try {
+      const data = JSON.parse(e.target.result)
+      const keys = Object.keys(data)
+      if (!keys.length) { toast('Fichier vide ou invalide'); return }
+      if (!confirm('Importer ' + keys.length + ' clés ?\nCela remplacera les données existantes sur cet appareil.')) return
+      keys.forEach(k => localStorage.setItem(k, JSON.stringify(data[k])))
+      toast('Import réussi — ' + keys.length + ' clés importées')
+      setTimeout(() => location.reload(), 1200)
+    } catch(err) {
+      toast('Erreur : fichier JSON invalide')
+    }
+  }
+  reader.readAsText(file)
+  event.target.value = ''
+}
 </script>
 
 <script>
-if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.serviceWorker.register("sw.js").catch(()=>{})})}
-</script>
-
-<script src="firebase-sync.js"></script>
-<script>
+// Sync Firebase → localStorage → re-render au chargement
 document.addEventListener('DOMContentLoaded', function() {
-  TV_DB.showStatus()
-  TV_DB.syncFrom('tv_', function() {
-    try {  } catch(e) { console.warn('[TV sync]', e) }
+
+  // Indicateur de connexion
+  var statusEl = document.createElement('div')
+  statusEl.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;font-size:.68rem;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,0.75);backdrop-filter:blur(8px);border:1px solid rgba(80,110,78,0.2);color:#5A7858;font-family:system-ui,sans-serif;pointer-events:none'
+  document.body.appendChild(statusEl)
+
+  _tvDb.ref('.info/connected').on('value', function(snap) {
+    statusEl.textContent = snap.val() ? '● sync' : '○ hors ligne'
+    statusEl.style.color = snap.val() ? '#3A7850' : '#A03030'
+  })
+
+  // Écoute tous les changements sur le noeud de cette page
+  var prefix = 'tv_'
+  var node   = 'data'
+  
+  _tvDb.ref(node).once('value', function(snapshot) {
+    var data = snapshot.val()
+    if (data) {
+      Object.keys(data).forEach(function(fbKey) {
+        // Reconstitue la clé localStorage depuis la clé Firebase
+        var lsKey = fbKey.replace(/_/g, function(m, offset, str) {
+          return '_'
+        })
+        // Cherche les clés qui correspondent au préfixe de cette page
+        if (fbKey.startsWith(prefix.replace(/[.#$[\]]/g, '_'))) {
+          var orig = Storage.prototype.setItem
+          orig.call(localStorage, lsKey, JSON.stringify(data[fbKey]))
+        }
+      })
+    }
+    // Re-render avec les données fraîches
+    try {  } catch(e) { console.warn('[TV]', e) }
+
+    // Écoute les changements en temps réel
+    _tvDb.ref(node).on('value', function(snap) {
+      var d = snap.val()
+      if (!d) return
+      Object.keys(d).forEach(function(fbKey) {
+        if (fbKey.startsWith(prefix.replace(/[.#$[\]]/g, '_'))) {
+          var orig = Storage.prototype.setItem
+          orig.call(localStorage, fbKey, JSON.stringify(d[fbKey]))
+        }
+      })
+      try {  } catch(e) {}
+    })
   })
 })
 </script>

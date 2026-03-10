@@ -152,21 +152,47 @@ textarea.fi{resize:vertical;line-height:1.6}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 </style>
-
-<script>
-// Override localStorage.setItem — doit être avant tout le reste
-;(function() {
-  var _orig = Storage.prototype.setItem
-  Storage.prototype.setItem = function(key, value) {
-    _orig.call(this, key, value)
-    if (key.startsWith('tv_rs_') && window.TV_DB) {
-      try { TV_DB.set(key, JSON.parse(value)) }
-      catch(e) { TV_DB.set(key, value) }
-    }
-  }
-})()
-</script>
   <link rel="stylesheet" href="theme.css">
+
+<!-- Firebase SDK (chargé en tête pour être dispo immédiatement) -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+<script>
+  // Init Firebase
+  firebase.initializeApp({ 
+  apiKey: "AIzaSyAsMOAcD5YX9FNRD0BnGk1KRKqM6cnom2s",
+  authDomain: "tableau-vert.firebaseapp.com",
+  databaseURL: "https://tableau-vert-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "tableau-vert",
+  storageBucket: "tableau-vert.firebasestorage.app",
+  messagingSenderId: "256011766055",
+  appId: "1:256011766055:web:b5171fc6327c724b5d4102"
+ })
+  var _tvDb = firebase.database()
+
+  // Patch localStorage.setItem — intercepte les écritures avant tout
+  ;(function() {
+    var _orig = Storage.prototype.setItem
+    Storage.prototype.setItem = function(key, value) {
+      _orig.call(this, key, value)
+      if (key.startsWith('tv_rs_') && _tvDb) {
+        var path = 'data/' + key.replace(/[.#$[\]]/g, '_')
+        try {
+          _tvDb.ref(path).set(JSON.parse(value))
+        } catch(e) {
+          _tvDb.ref(path).set(value)
+        }
+      }
+    }
+    var _origRemove = Storage.prototype.removeItem
+    Storage.prototype.removeItem = function(key) {
+      _origRemove.call(this, key)
+      if (key.startsWith('tv_rs_') && _tvDb) {
+        _tvDb.ref('data/' + key.replace(/[.#$[\]]/g, '_')).remove()
+      }
+    }
+  })()
+</script>
 </head>
 <body>
 <div class="wrap">
@@ -667,12 +693,54 @@ maybePreload()
 render()
 </script>
 
-<script src="firebase-sync.js"></script>
 <script>
+// Sync Firebase → localStorage → re-render au chargement
 document.addEventListener('DOMContentLoaded', function() {
-  TV_DB.showStatus()
-  TV_DB.syncFrom('tv_rs_', function() {
-    try { maybePreload(); render() } catch(e) { console.warn('[TV sync]', e) }
+
+  // Indicateur de connexion
+  var statusEl = document.createElement('div')
+  statusEl.style.cssText = 'position:fixed;bottom:14px;right:14px;z-index:9999;font-size:.68rem;padding:3px 9px;border-radius:10px;background:rgba(255,255,255,0.75);backdrop-filter:blur(8px);border:1px solid rgba(80,110,78,0.2);color:#5A7858;font-family:system-ui,sans-serif;pointer-events:none'
+  document.body.appendChild(statusEl)
+
+  _tvDb.ref('.info/connected').on('value', function(snap) {
+    statusEl.textContent = snap.val() ? '● sync' : '○ hors ligne'
+    statusEl.style.color = snap.val() ? '#3A7850' : '#A03030'
+  })
+
+  // Écoute tous les changements sur le noeud de cette page
+  var prefix = 'tv_rs_'
+  var node   = 'data'
+  
+  _tvDb.ref(node).once('value', function(snapshot) {
+    var data = snapshot.val()
+    if (data) {
+      Object.keys(data).forEach(function(fbKey) {
+        // Reconstitue la clé localStorage depuis la clé Firebase
+        var lsKey = fbKey.replace(/_/g, function(m, offset, str) {
+          return '_'
+        })
+        // Cherche les clés qui correspondent au préfixe de cette page
+        if (fbKey.startsWith(prefix.replace(/[.#$[\]]/g, '_'))) {
+          var orig = Storage.prototype.setItem
+          orig.call(localStorage, lsKey, JSON.stringify(data[fbKey]))
+        }
+      })
+    }
+    // Re-render avec les données fraîches
+    try { maybePreload(); render() } catch(e) { console.warn('[TV]', e) }
+
+    // Écoute les changements en temps réel
+    _tvDb.ref(node).on('value', function(snap) {
+      var d = snap.val()
+      if (!d) return
+      Object.keys(d).forEach(function(fbKey) {
+        if (fbKey.startsWith(prefix.replace(/[.#$[\]]/g, '_'))) {
+          var orig = Storage.prototype.setItem
+          orig.call(localStorage, fbKey, JSON.stringify(d[fbKey]))
+        }
+      })
+      try { maybePreload(); render() } catch(e) {}
+    })
   })
 })
 </script>
