@@ -4,20 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#D8E8D4">
-  <link rel="manifest" href="manifest.json">
-
 <title>Finances — Tableau Vert</title><style>
 :root {
-  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
-  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
-  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
-  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
-  --blue:#3A5A8A;--blue-lt:#4A78B0;--blue-dim:rgba(58,90,138,0.12);
+  --bg:#07100a;--bg2:#0d1810;--surface:#122018;--surface2:#182e20;
+  --border:#1e3828;--border2:#2a4a36;--green:#3a7050;--green-lt:#4e9468;
+  --green-dim:#162e1e;--cream:#e4dcc8;--cream-dim:#a89878;--muted:#5a7262;
+  --ocre:#b8823a;--ocre-dim:#3a2808;--red:#b04040;--red-dim:#2a0e0e;
+  --blue:#3a5a8a;--blue-lt:#5a88c0;--blue-dim:#0e1828;
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+html,body{min-height:100vh;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
 @media(max-width:900px){.wrap{padding:32px 24px 72px}}
 @media(max-width:600px){.wrap{padding:24px 16px 80px}}
@@ -81,7 +78,7 @@ html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0
 .tx-filters{display:flex;gap:8px;flex-wrap:wrap}
 .filter-btn{padding:5px 14px;border-radius:20px;border:1px solid var(--border2);background:transparent;color:var(--muted);font-size:.75rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
 .filter-btn.on{background:var(--green-dim);border-color:var(--green);color:var(--green-lt)}
-.filter-btn.on.dep{background:var(--red-dim);border-color:var(--red);color:#A04040}
+.filter-btn.on.dep{background:var(--red-dim);border-color:var(--red);color:#e08080}
 
 .month-select{display:flex;align-items:center;gap:10px}
 .month-btn{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;padding:4px 8px;transition:color .2s;font-family:var(--sans)}
@@ -100,7 +97,7 @@ html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0
 .tx-amount.rev{color:var(--green-lt)}
 .tx-amount.dep{color:var(--red)}
 .del-btn{background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 7px;border-radius:4px;font-family:var(--sans)}
-.del-btn:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+.del-btn:hover{color:var(--red);background:#1e0808}
 .tx-empty{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--muted);text-align:center;padding:32px 0}
 
 /* Catégories */
@@ -137,7 +134,7 @@ select.fi option{background:var(--bg2)}
 .type-toggle{display:flex;border-radius:24px;overflow:hidden;border:1px solid var(--border2)}
 .type-btn{flex:1;padding:9px 16px;background:transparent;border:none;color:var(--muted);font-size:.8rem;font-weight:500;cursor:pointer;font-family:var(--sans);transition:all .2s}
 .type-btn.rev.on{background:var(--green-dim);color:var(--green-lt)}
-.type-btn.dep.on{background:var(--red-dim);color:#A04040}
+.type-btn.dep.on{background:var(--red-dim);color:#e08080}
 
 /* ── Modal objectif ── */
 .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100;backdrop-filter:blur(4px)}
@@ -155,6 +152,20 @@ input.mfi::placeholder,textarea.mfi::placeholder{color:var(--muted)}
 
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<script>
+// Override localStorage.setItem — doit être avant tout le reste
+;(function() {
+  var _orig = Storage.prototype.setItem
+  Storage.prototype.setItem = function(key, value) {
+    _orig.call(this, key, value)
+    if (key.startsWith('tv_fi_') && window.TV_DB) {
+      try { TV_DB.set(key, JSON.parse(value)) }
+      catch(e) { TV_DB.set(key, value) }
+    }
+  }
+})()
+</script>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body>
@@ -519,7 +530,7 @@ function renderObjs() {
     return
   }
 
-  const objColors = ['var(--green-lt)','var(--ocre)','var(--blue-lt)','#7A5AA0','#88C898']
+  const objColors = ['var(--green-lt)','var(--ocre)','var(--blue-lt)','#9a7ac0','#c4d4a8']
 
   el.innerHTML = objs.map((o, i) => {
     const pct = Math.min(100, Math.round((o.current / o.target) * 100))
@@ -619,30 +630,12 @@ renderMonth()
 
 <script src="firebase-sync.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
   TV_DB.showStatus()
-
-  // Sync initiale Firebase → localStorage → re-render
-  TV_DB.syncFrom('tv_fi_', () => {
-    try { renderDashboard(); renderTxList(); renderObjectifs() } catch(e) { console.warn('rerender:', e) }
+  TV_DB.syncFrom('tv_fi_', function() {
+    try { renderDashboard(); renderMonth() } catch(e) { console.warn('[TV sync]', e) }
   })
 })
-
-// Override de localStorage.setItem pour cette page
-// Toute écriture avec le préfixe de cette page est aussi envoyée à Firebase
-;(function() {
-  const _orig = localStorage.setItem.bind(localStorage)
-  localStorage.setItem = function(key, value) {
-    _orig(key, value)
-    if (key.startsWith('tv_fi_')) {
-      try {
-        TV_DB.set(key, JSON.parse(value))
-      } catch(e) {
-        TV_DB.set(key, value)
-      }
-    }
-  }
-})()
 </script>
 
 </body>

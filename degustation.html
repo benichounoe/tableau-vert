@@ -4,34 +4,31 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#D8E8D4">
-  <link rel="manifest" href="manifest.json">
-
 <title>Dégustation — Tableau Vert</title><style>
 :root {
-  --bg:        #EAF1E6;
-  --bg2:       #DDE8D8;
-  --surface:   #F0F5EE;
-  --surface2:  #E8F0E4;
-  --border:    rgba(80,110,78,0.22);
-  --border2:   rgba(80,110,78,0.38);
-  --green:     #2E6040;
-  --green-lt:  #3A7850;
-  --green-dim: rgba(46,96,64,0.12);
-  --cream:     #1A2E18;
-  --cream-dim: #4A6848;
-  --muted:     #5A7858;
-  --ocre:      #7A5030;
-  --ocre-dim:  rgba(122,80,48,0.12);
-  --red:       #A03030;
-  --red-dim:   rgba(160,48,48,0.10);
+  --bg:        #07100a;
+  --bg2:       #0d1810;
+  --surface:   #122018;
+  --surface2:  #182e20;
+  --border:    #1e3828;
+  --border2:   #2a4a36;
+  --green:     #3a7050;
+  --green-lt:  #4e9468;
+  --green-dim: #162e1e;
+  --cream:     #e4dcc8;
+  --cream-dim: #a89878;
+  --muted:     #5a7262;
+  --ocre:      #b8823a;
+  --ocre-dim:  #3a2808;
+  --red:       #b04040;
+  --red-dim:   #2a0e0e;
   --serif: 'Cormorant Garamond', Georgia, serif;
   --sans:  'DM Sans', sans-serif;
   --r: 14px;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { min-height: 100vh; background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%); color: var(--cream); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+html, body { min-height: 100vh; background: var(--bg); color: var(--cream); font-family: var(--sans); font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
 
 .wrap { max-width: 1280px; margin: 0 auto; padding: 48px 48px 72px; }
 @media (max-width: 900px) { .wrap { padding: 32px 24px 72px; } }
@@ -109,14 +106,14 @@ textarea.fi { resize: vertical; line-height: 1.6; }
 /* Défauts */
 .defauts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .defaut-btn { padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: all .2s; }
-.defaut-btn.on { background: var(--red-dim); border-color: var(--red); color: #A04040; }
+.defaut-btn.on { background: var(--red-dim); border-color: var(--red); color: #e08080; }
 
 /* Cave statut */
 .cave-status { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }
 .cs-btn { padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border2); background: transparent; color: var(--muted); font-size: .75rem; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: all .2s; }
-.cs-btn.on[data-cs="garder"]  { background: var(--ocre-dim); border-color: var(--ocre); color: #9A6840; }
+.cs-btn.on[data-cs="garder"]  { background: var(--ocre-dim); border-color: var(--ocre); color: #d8a060; }
 .cs-btn.on[data-cs="prêt"]    { background: var(--green-dim); border-color: var(--green); color: var(--green-lt); }
-.cs-btn.on[data-cs="ouvrir"]  { background: rgba(46,96,64,0.10); border-color: #4A8A28; color: #5A9A40; }
+.cs-btn.on[data-cs="ouvrir"]  { background: #1e2a0a; border-color: #6a9a30; color: #9acc50; }
 
 /* Mode rapide */
 .rapide-card { max-width: 560px; }
@@ -152,7 +149,7 @@ textarea.fi { resize: vertical; line-height: 1.6; }
 .fc-tag { font-size: .68rem; color: var(--muted); font-weight: 500; }
 .fc-nez { font-size: .82rem; color: var(--cream-dim); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .fc-defauts { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
-.fc-defaut { font-size: .62rem; color: #A04040; background: var(--red-dim); border: 1px solid var(--red); padding: 2px 7px; border-radius: 8px; }
+.fc-defaut { font-size: .62rem; color: #e08080; background: var(--red-dim); border: 1px solid var(--red); padding: 2px 7px; border-radius: 8px; }
 .fc-cave { position: absolute; top: 14px; right: 14px; }
 .cave-dot { width: 8px; height: 8px; border-radius: 50%; }
 
@@ -167,9 +164,9 @@ textarea.fi { resize: vertical; line-height: 1.6; }
 .cc-meta { font-size: .75rem; color: var(--muted); margin-bottom: 10px; }
 .cc-fenetre { font-size: .75rem; color: var(--muted); margin-bottom: 10px; font-style: italic; }
 .cc-status { display: inline-block; font-size: .68rem; font-weight: 500; padding: 3px 10px; border-radius: 12px; }
-.cc-status.garder { background: var(--ocre-dim); border: 1px solid var(--ocre); color: #9A6840; }
+.cc-status.garder { background: var(--ocre-dim); border: 1px solid var(--ocre); color: #d8a060; }
 .cc-status.prêt   { background: var(--green-dim); border: 1px solid var(--green); color: var(--green-lt); }
-.cc-status.ouvrir { background: rgba(46,96,64,0.10); border: 1px solid #4A8A28; color: #5A9A40; }
+.cc-status.ouvrir { background: #1e2a0a; border: 1px solid #6a9a30; color: #9acc50; }
 
 /* ── ACCORDS ── */
 .accords-search { max-width: 380px; margin-bottom: 24px; }
@@ -206,6 +203,20 @@ textarea.fi { resize: vertical; line-height: 1.6; }
 @keyframes up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 </style>
+
+<script>
+// Override localStorage.setItem — doit être avant tout le reste
+;(function() {
+  var _orig = Storage.prototype.setItem
+  Storage.prototype.setItem = function(key, value) {
+    _orig.call(this, key, value)
+    if (key.startsWith('tv_dg_') && window.TV_DB) {
+      try { TV_DB.set(key, JSON.parse(value)) }
+      catch(e) { TV_DB.set(key, value) }
+    }
+  }
+})()
+</script>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body>
@@ -583,7 +594,7 @@ function renderBiblio() {
     return
   }
 
-  const caveColors = { garder:'#9A6840', prêt:'#3A7850', ouvrir:'#5A9A40' }
+  const caveColors = { garder:'#d8a060', prêt:'#4e9468', ouvrir:'#9acc50' }
 
   el.innerHTML = list.map(f => {
     const stars = f.note ? '★'.repeat(f.note) + '☆'.repeat(5 - f.note) : '—'
@@ -621,7 +632,7 @@ function renderCave() {
     return
   }
 
-  const caveColors = { garder:'#9A6840', prêt:'#3A7850', ouvrir:'#5A9A40' }
+  const caveColors = { garder:'#d8a060', prêt:'#4e9468', ouvrir:'#9acc50' }
 
   el.innerHTML = fiches.map(f => `
     <div class="cave-card">
@@ -721,30 +732,12 @@ renderBiblio()
 
 <script src="firebase-sync.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
   TV_DB.showStatus()
-
-  // Sync initiale Firebase → localStorage → re-render
-  TV_DB.syncFrom('tv_dg_', () => {
-    try { renderFiches(); renderCave() } catch(e) { console.warn('rerender:', e) }
+  TV_DB.syncFrom('tv_dg_', function() {
+    try { initStars("stars","note"); initStars("r-stars","rnote") } catch(e) { console.warn('[TV sync]', e) }
   })
 })
-
-// Override de localStorage.setItem pour cette page
-// Toute écriture avec le préfixe de cette page est aussi envoyée à Firebase
-;(function() {
-  const _orig = localStorage.setItem.bind(localStorage)
-  localStorage.setItem = function(key, value) {
-    _orig(key, value)
-    if (key.startsWith('tv_dg_')) {
-      try {
-        TV_DB.set(key, JSON.parse(value))
-      } catch(e) {
-        TV_DB.set(key, value)
-      }
-    }
-  }
-})()
 </script>
 
 </body>

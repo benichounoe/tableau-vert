@@ -594,6 +594,20 @@ input[type="color"] {
 @keyframes up    { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
 @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:.3; } }
 </style>
+
+<script>
+// Override localStorage.setItem — doit être avant tout le reste
+;(function() {
+  var _orig = Storage.prototype.setItem
+  Storage.prototype.setItem = function(key, value) {
+    _orig.call(this, key, value)
+    if (key.startsWith('tv_') && window.TV_DB) {
+      try { TV_DB.set(key, JSON.parse(value)) }
+      catch(e) { TV_DB.set(key, value) }
+    }
+  }
+})()
+</script>
 </head>
 <body>
 
@@ -1187,21 +1201,13 @@ if("serviceWorker" in navigator){window.addEventListener("load",()=>{navigator.s
 
 <script src="firebase-sync.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
   TV_DB.showStatus()
-  TV_DB.syncFrom('tv_', () => {
-    try { renderNotes(); renderVolumes() } catch(e) {}
+  TV_DB.syncFrom('tv_', function() {
+    try {  } catch(e) { console.warn('[TV sync]', e) }
   })
 })
-;(function() {
-  const _orig = localStorage.setItem.bind(localStorage)
-  localStorage.setItem = function(key, value) {
-    _orig(key, value)
-    if (key.startsWith('tv_')) {
-      try { TV_DB.set(key, JSON.parse(value)) } catch(e) { TV_DB.set(key, value) }
-    }
-  }
-})()
 </script>
+
 </body>
 </html>

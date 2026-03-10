@@ -4,21 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#D8E8D4">
-  <link rel="manifest" href="manifest.json">
-
 <title>Réseau — Tableau Vert</title><style>
 :root {
-  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
-  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
-  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
-  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
-  --blue:#3A5A8A;--blue-lt:#4A78B0;--blue-dim:rgba(58,90,138,0.12);
-  --purple:#5A3A7A;--purple-lt:#7A5AA0;--purple-dim:rgba(90,50,130,0.10);
+  --bg:#07100a;--bg2:#0d1810;--surface:#122018;--surface2:#182e20;
+  --border:#1e3828;--border2:#2a4a36;--green:#3a7050;--green-lt:#4e9468;
+  --green-dim:#162e1e;--cream:#e4dcc8;--cream-dim:#a89878;--muted:#5a7262;
+  --ocre:#b8823a;--ocre-dim:#3a2808;--red:#b04040;--red-dim:#2a0e0e;
+  --blue:#3a5a8a;--blue-lt:#5a88c0;--blue-dim:#0e1828;
+  --purple:#6a4a8a;--purple-lt:#9a7ac0;--purple-dim:#1a0e28;
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+html,body{min-height:100vh;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
 @media(max-width:900px){.wrap{padding:32px 24px 72px}}
 @media(max-width:600px){.wrap{padding:24px 16px 80px}}
@@ -38,14 +35,14 @@ html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0
 .slabel::after{content:'';flex:1;height:1px;background:var(--border)}
 
 /* Tags config */
-.tag-vigneron  {--tc:#3A7850;--tb:rgba(46,96,64,0.12)}
-.tag-mentor    {--tc:#8A5828;--tb:rgba(122,80,48,0.12)}
-.tag-chef      {--tc:#4A78B0;--tb:rgba(58,90,138,0.12)}
-.tag-pote      {--tc:#7A5AA0;--tb:rgba(90,50,130,0.10)}
-.tag-pro       {--tc:#6A6A4A;--tb:rgba(122,80,48,0.08)}
-.tag-popup     {--tc:#A04040;--tb:rgba(160,48,48,0.08)}
-.tag-presse    {--tc:#4A9868;--tb:#DDE8D8}
-.tag-investisseur{--tc:#806A30;--tb:rgba(122,80,48,0.08)}
+.tag-vigneron  {--tc:#4e9468;--tb:#162e1e}
+.tag-mentor    {--tc:#c4903a;--tb:#3a2808}
+.tag-chef      {--tc:#5a88c0;--tb:#0e1828}
+.tag-pote      {--tc:#9a7ac0;--tb:#1a0e28}
+.tag-pro       {--tc:#8a8a6a;--tb:#1e1e10}
+.tag-popup     {--tc:#c06060;--tb:#200e0e}
+.tag-presse    {--tc:#6aaa8a;--tb:#0e2818}
+.tag-investisseur{--tc:#b0a060;--tb:#28240a}
 
 .tag-chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:.68rem;font-weight:500;border:1px solid;color:var(--tc);background:var(--tb);border-color:color-mix(in srgb,var(--tc) 40%,transparent)}
 
@@ -137,7 +134,7 @@ textarea.fi{resize:vertical;line-height:1.6}
 .int-text{font-size:.85rem;color:var(--cream-dim);white-space:pre-wrap;word-break:break-word}
 .int-time{font-size:.65rem;color:var(--muted);margin-top:5px}
 .del-btn{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 6px;border-radius:4px}
-.del-btn:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+.del-btn:hover{color:var(--red);background:#1e0808}
 
 /* Fiche view */
 .fiche-view .fv-name{font-family:var(--serif);font-size:1.8rem;font-weight:600;margin-bottom:4px}
@@ -155,6 +152,20 @@ textarea.fi{resize:vertical;line-height:1.6}
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 </style>
+
+<script>
+// Override localStorage.setItem — doit être avant tout le reste
+;(function() {
+  var _orig = Storage.prototype.setItem
+  Storage.prototype.setItem = function(key, value) {
+    _orig.call(this, key, value)
+    if (key.startsWith('tv_rs_') && window.TV_DB) {
+      try { TV_DB.set(key, JSON.parse(value)) }
+      catch(e) { TV_DB.set(key, value) }
+    }
+  }
+})()
+</script>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body>
@@ -228,14 +239,14 @@ textarea.fi{resize:vertical;line-height:1.6}
 <script>
 // ── Config ────────────────────────────────────────────────
 const TAGS = [
-  { k:'vigneron',     label:'Vigneron',      tc:'#3A7850', tb:'rgba(46,96,64,0.12)' },
-  { k:'mentor',       label:'Mentor',        tc:'#8A5828', tb:'rgba(122,80,48,0.12)' },
-  { k:'chef',         label:'Chef',          tc:'#4A78B0', tb:'rgba(58,90,138,0.12)' },
-  { k:'pote',         label:'Pote',          tc:'#7A5AA0', tb:'rgba(90,50,130,0.10)' },
-  { k:'pro',          label:'Pro / Métier',  tc:'#6A6A4A', tb:'rgba(122,80,48,0.08)' },
-  { k:'popup',        label:'Pop-up',        tc:'#A04040', tb:'rgba(160,48,48,0.08)' },
-  { k:'presse',       label:'Presse / Média',tc:'#4A9868', tb:'#DDE8D8' },
-  { k:'investisseur', label:'Investisseur',  tc:'#806A30', tb:'rgba(122,80,48,0.08)' },
+  { k:'vigneron',     label:'Vigneron',      tc:'#4e9468', tb:'#162e1e' },
+  { k:'mentor',       label:'Mentor',        tc:'#c4903a', tb:'#3a2808' },
+  { k:'chef',         label:'Chef',          tc:'#5a88c0', tb:'#0e1828' },
+  { k:'pote',         label:'Pote',          tc:'#9a7ac0', tb:'#1a0e28' },
+  { k:'pro',          label:'Pro / Métier',  tc:'#8a8a6a', tb:'#1e1e10' },
+  { k:'popup',        label:'Pop-up',        tc:'#c06060', tb:'#200e0e' },
+  { k:'presse',       label:'Presse / Média',tc:'#6aaa8a', tb:'#0e2818' },
+  { k:'investisseur', label:'Investisseur',  tc:'#b0a060', tb:'#28240a' },
 ]
 
 // Contacts pré-remplis depuis l'écosystème Tableau Vert
@@ -658,30 +669,12 @@ render()
 
 <script src="firebase-sync.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
   TV_DB.showStatus()
-
-  // Sync initiale Firebase → localStorage → re-render
-  TV_DB.syncFrom('tv_rs_', () => {
-    try { renderContacts(); renderStats() } catch(e) { console.warn('rerender:', e) }
+  TV_DB.syncFrom('tv_rs_', function() {
+    try { maybePreload(); render() } catch(e) { console.warn('[TV sync]', e) }
   })
 })
-
-// Override de localStorage.setItem pour cette page
-// Toute écriture avec le préfixe de cette page est aussi envoyée à Firebase
-;(function() {
-  const _orig = localStorage.setItem.bind(localStorage)
-  localStorage.setItem = function(key, value) {
-    _orig(key, value)
-    if (key.startsWith('tv_rs_')) {
-      try {
-        TV_DB.set(key, JSON.parse(value))
-      } catch(e) {
-        TV_DB.set(key, value)
-      }
-    }
-  }
-})()
 </script>
 
 </body>

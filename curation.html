@@ -4,19 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="mobile-web-app-capable" content="yes">
-  <meta name="theme-color" content="#D8E8D4">
-  <link rel="manifest" href="manifest.json">
-
 <title>Curation — Tableau Vert</title><style>
 :root {
-  --bg:#EAF1E6;--bg2:#DDE8D8;--surface:#F0F5EE;--surface2:#E8F0E4;
-  --border:rgba(80,110,78,0.22);--border2:rgba(80,110,78,0.38);--green:#2E6040;--green-lt:#3A7850;
-  --green-dim:rgba(46,96,64,0.12);--cream:#1A2E18;--cream-dim:#4A6848;--muted:#5A7858;
-  --ocre:#7A5030;--ocre-dim:rgba(122,80,48,0.12);--red:#A03030;--red-dim:rgba(160,48,48,0.10);
+  --bg:#07100a;--bg2:#0d1810;--surface:#122018;--surface2:#182e20;
+  --border:#1e3828;--border2:#2a4a36;--green:#3a7050;--green-lt:#4e9468;
+  --green-dim:#162e1e;--cream:#e4dcc8;--cream-dim:#a89878;--muted:#5a7262;
+  --ocre:#b8823a;--ocre-dim:#3a2808;--red:#b04040;--red-dim:#2a0e0e;
   --serif:'Cormorant Garamond',Georgia,serif;--sans:'DM Sans',sans-serif;--r:14px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0B4 100%);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+html,body{min-height:100vh;background:var(--bg);color:var(--cream);font-family:var(--sans);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
 .wrap{max-width:1280px;margin:0 auto;padding:48px 48px 72px}
 @media(max-width:900px){.wrap{padding:32px 24px 72px}}
 @media(max-width:600px){.wrap{padding:24px 16px 80px}}
@@ -73,22 +70,22 @@ html,body{min-height:100vh;background: linear-gradient(160deg, #D8E8D4 0%, #B8D0
 .ic-status{display:inline-block;font-size:.65rem;font-weight:500;padding:3px 9px;border-radius:10px;border:1px solid;margin-top:8px}
 
 .del-mini{position:absolute;top:8px;right:8px;background:none;border:none;color:var(--muted);font-size:.8rem;cursor:pointer;opacity:0;transition:all .2s;padding:2px 5px;border-radius:4px;z-index:2}
-.del-mini:hover{color:var(--red);background:rgba(160,48,48,0.10)}
+.del-mini:hover{color:var(--red);background:#1e0808}
 
 .empty-state{font-family:var(--serif);font-style:italic;font-size:.9rem;color:var(--muted);text-align:center;padding:48px 0;grid-column:1/-1}
 
 /* Status colors */
-.s-alire    {--sc:#4A6848;--sb:rgba(122,80,48,0.10)}
-.s-encours  {--sc:#7A5030;--sb:rgba(122,80,48,0.12)}
-.s-lu       {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
-.s-avoir    {--sc:#4A6848;--sb:rgba(122,80,48,0.10)}
-.s-enattente{--sc:#7A5030;--sb:rgba(122,80,48,0.12)}
-.s-vu       {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
-.s-aécouter {--sc:#4A6848;--sb:rgba(122,80,48,0.10)}
-.s-enécoute {--sc:#7A5030;--sb:rgba(122,80,48,0.12)}
-.s-écouté   {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
-.s-avisiter {--sc:#4A78B0;--sb:rgba(58,90,138,0.12)}
-.s-visité   {--sc:#3A7850;--sb:rgba(46,96,64,0.12)}
+.s-alire    {--sc:#a89878;--sb:#1e1808}
+.s-encours  {--sc:#b8823a;--sb:#3a2808}
+.s-lu       {--sc:#4e9468;--sb:#162e1e}
+.s-avoir    {--sc:#a89878;--sb:#1e1808}
+.s-enattente{--sc:#b8823a;--sb:#3a2808}
+.s-vu       {--sc:#4e9468;--sb:#162e1e}
+.s-aécouter {--sc:#a89878;--sb:#1e1808}
+.s-enécoute {--sc:#b8823a;--sb:#3a2808}
+.s-écouté   {--sc:#4e9468;--sb:#162e1e}
+.s-avisiter {--sc:#5a88c0;--sb:#0e1828}
+.s-visité   {--sc:#4e9468;--sb:#162e1e}
 
 /* Stars */
 .stars{display:flex;gap:6px}
@@ -115,6 +112,20 @@ textarea.fi{resize:vertical;line-height:1.6}
 
 @keyframes up{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 </style>
+
+<script>
+// Override localStorage.setItem — doit être avant tout le reste
+;(function() {
+  var _orig = Storage.prototype.setItem
+  Storage.prototype.setItem = function(key, value) {
+    _orig.call(this, key, value)
+    if (key.startsWith('tv_cu_') && window.TV_DB) {
+      try { TV_DB.set(key, JSON.parse(value)) }
+      catch(e) { TV_DB.set(key, value) }
+    }
+  }
+})()
+</script>
   <link rel="stylesheet" href="theme.css">
 </head>
 <body>
@@ -243,40 +254,40 @@ const CATS = {
     titlePlaceholder: 'Titre du film',
     metaLabel: 'Réalisateur, année',
     statuts: ['À voir','En attente','Vu'],
-    statusBar: {'À voir':'#4A6848','En attente':'#7A5030','Vu':'#3A7850'},
-    statusStyle: {'À voir':['#4A6848','rgba(122,80,48,0.10)'],'En attente':['#7A5030','rgba(122,80,48,0.12)'],'Vu':['#3A7850','rgba(46,96,64,0.12)']},
+    statusBar: {'À voir':'#a89878','En attente':'#b8823a','Vu':'#4e9468'},
+    statusStyle: {'À voir':['#a89878','#1e1808'],'En attente':['#b8823a','#3a2808'],'Vu':['#4e9468','#162e1e']},
   },
   lectures: {
     label: 'Livre',
     titlePlaceholder: 'Titre du livre',
     metaLabel: 'Auteur, année',
     statuts: ['À lire','En cours','Lu'],
-    statusBar: {'À lire':'#4A6848','En cours':'#7A5030','Lu':'#3A7850'},
-    statusStyle: {'À lire':['#4A6848','rgba(122,80,48,0.10)'],'En cours':['#7A5030','rgba(122,80,48,0.12)'],'Lu':['#3A7850','rgba(46,96,64,0.12)']},
+    statusBar: {'À lire':'#a89878','En cours':'#b8823a','Lu':'#4e9468'},
+    statusStyle: {'À lire':['#a89878','#1e1808'],'En cours':['#b8823a','#3a2808'],'Lu':['#4e9468','#162e1e']},
   },
   musique: {
     label: 'Musique',
     titlePlaceholder: 'Artiste — Album / Morceau',
     metaLabel: 'Genre, année',
     statuts: ['À écouter','En écoute','Écouté'],
-    statusBar: {'À écouter':'#4A6848','En écoute':'#7A5030','Écouté':'#3A7850'},
-    statusStyle: {'À écouter':['#4A6848','rgba(122,80,48,0.10)'],'En écoute':['#7A5030','rgba(122,80,48,0.12)'],'Écouté':['#3A7850','rgba(46,96,64,0.12)']},
+    statusBar: {'À écouter':'#a89878','En écoute':'#b8823a','Écouté':'#4e9468'},
+    statusStyle: {'À écouter':['#a89878','#1e1808'],'En écoute':['#b8823a','#3a2808'],'Écouté':['#4e9468','#162e1e']},
   },
   lieux: {
     label: 'Lieu',
     titlePlaceholder: 'Nom du restaurant, bar, lieu…',
     metaLabel: 'Type, ville, quartier',
     statuts: ['À visiter','Visité'],
-    statusBar: {'À visiter':'#4A78B0','Visité':'#3A7850'},
-    statusStyle: {'À visiter':['#4A78B0','rgba(58,90,138,0.12)'],'Visité':['#3A7850','rgba(46,96,64,0.12)']},
+    statusBar: {'À visiter':'#5a88c0','Visité':'#4e9468'},
+    statusStyle: {'À visiter':['#5a88c0','#0e1828'],'Visité':['#4e9468','#162e1e']},
   },
   divers: {
     label: 'Référence',
     titlePlaceholder: 'Titre, nom, sujet…',
     metaLabel: 'Type (Série, Podcast, Expo…), source',
     statuts: ['À voir','En cours','Fait'],
-    statusBar: {'À voir':'#4A6848','En cours':'#7A5030','Fait':'#3A7850'},
-    statusStyle: {'À voir':['#4A6848','rgba(122,80,48,0.10)'],'En cours':['#7A5030','rgba(122,80,48,0.12)'],'Fait':['#3A7850','rgba(46,96,64,0.12)']},
+    statusBar: {'À voir':'#a89878','En cours':'#b8823a','Fait':'#4e9468'},
+    statusStyle: {'À voir':['#a89878','#1e1808'],'En cours':['#b8823a','#3a2808'],'Fait':['#4e9468','#162e1e']},
   },
 }
 
@@ -348,8 +359,8 @@ function renderCat(cat) {
   }
 
   el.innerHTML = items.map(item => {
-    const sc = cfg.statusStyle[item.statut] || ['#5A7858','#DDE8D8']
-    const barColor = cfg.statusBar[item.statut] || '#5A7858'
+    const sc = cfg.statusStyle[item.statut] || ['#5a7262','#0e1810']
+    const barColor = cfg.statusBar[item.statut] || '#5a7262'
     const stars = item.note ? '★'.repeat(item.note) : ''
     return `<div class="item-card" onclick="openItem('${cat}',${item.id})">
       <button class="del-mini" onclick="event.stopPropagation();delItem('${cat}',${item.id})">×</button>
@@ -484,30 +495,12 @@ renderCat('films')
 
 <script src="firebase-sync.js"></script>
 <script>
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', function() {
   TV_DB.showStatus()
-
-  // Sync initiale Firebase → localStorage → re-render
-  TV_DB.syncFrom('tv_cu_', () => {
-    try { renderCat(currentCat || 'films') } catch(e) { console.warn('rerender:', e) }
+  TV_DB.syncFrom('tv_cu_', function() {
+    try { renderCat('films') } catch(e) { console.warn('[TV sync]', e) }
   })
 })
-
-// Override de localStorage.setItem pour cette page
-// Toute écriture avec le préfixe de cette page est aussi envoyée à Firebase
-;(function() {
-  const _orig = localStorage.setItem.bind(localStorage)
-  localStorage.setItem = function(key, value) {
-    _orig(key, value)
-    if (key.startsWith('tv_cu_')) {
-      try {
-        TV_DB.set(key, JSON.parse(value))
-      } catch(e) {
-        TV_DB.set(key, value)
-      }
-    }
-  }
-})()
 </script>
 
 </body>
